@@ -21,7 +21,9 @@ First packaged release. Beta: the interfaces may still change.
 - The reference genome sets seed order, reading direction and the genes drawn
   between the seeds.
 - Interactive self-contained HTML viewer with a live distance-cutoff slider.
-- Local no-upload web app (`synowl app`).
+- Local no-upload web app (`synowl app`): a left menu with *Input* and
+  *Viewer*, four step cards, live counts once the files are read, and an
+  assembly prefix filled in by itself when it makes every genome match.
 - A 17-genome demonstration dataset in `input/synthetic/`, covering every
   edge case the classifier distinguishes.
 

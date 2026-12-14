@@ -281,13 +281,16 @@ def scan(cfg: dict, state: AppState, limit: int = 80) -> dict:
 
     # Nothing resolved is nearly always a prefix or pattern mismatch; say so here,
     # while the fields are still on screen, rather than after a failed run.
-    diagnosis, suggested_prefix = "", ""
+    diagnosis, suggested_prefix, prefix_matches_all = "", "", False
     if not ok and bad:
         diagnosis = explain_no_match(run_cfg, bad)
         if run_cfg.gff_dir:
             prefix, matched = suggest_assembly_prefix(bad, run_cfg.gff_dir)
             if prefix and matched:
                 suggested_prefix = prefix
+                # a prefix that joins up every genome is not a guess: the app
+                # applies it by itself instead of stopping with an error
+                prefix_matches_all = matched >= len(bad)
 
     seed_set = list(dict.fromkeys(seeds))
     ranked_on_table = False
@@ -434,6 +437,7 @@ def scan(cfg: dict, state: AppState, limit: int = 80) -> dict:
         "n_scanned": len(scan_list),
         "diagnosis": diagnosis,
         "suggested_prefix": suggested_prefix,
+        "prefix_matches_all": prefix_matches_all,
         "candidates": candidates[:limit],
         "assemblies": assemblies,
         "cached_genes": state.cache.n_genes,

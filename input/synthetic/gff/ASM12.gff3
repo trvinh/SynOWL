@@ -1,0 +1,6 @@
+##gff-version 3
+##sequence-region c1 1 6000
+c1	synthetic	CDS	100	1000	.	+	0	ID=cds-tax12_no_orthologs_ctx001;Parent=gene-tax12_no_orthologs_ctx001;Name=tax12_no_orthologs_ctx001;protein_id=tax12_no_orthologs_ctx001;locus_tag=tax12_no_orthologs_ctx001;product=hypothetical protein
+c1	synthetic	CDS	1300	2200	.	+	0	ID=cds-tax12_no_orthologs_ctx002;Parent=gene-tax12_no_orthologs_ctx002;Name=tax12_no_orthologs_ctx002;protein_id=tax12_no_orthologs_ctx002;locus_tag=tax12_no_orthologs_ctx002;product=hypothetical protein
+c1	synthetic	CDS	2500	3400	.	+	0	ID=cds-tax12_no_orthologs_ctx003;Parent=gene-tax12_no_orthologs_ctx003;Name=tax12_no_orthologs_ctx003;protein_id=tax12_no_orthologs_ctx003;locus_tag=tax12_no_orthologs_ctx003;product=hypothetical protein
+c1	synthetic	CDS	3700	4600	.	+	0	ID=cds-tax12_no_orthologs_ctx004;Parent=gene-tax12_no_orthologs_ctx004;Name=tax12_no_orthologs_ctx004;protein_id=tax12_no_orthologs_ctx004;locus_tag=tax12_no_orthologs_ctx004;product=hypothetical protein

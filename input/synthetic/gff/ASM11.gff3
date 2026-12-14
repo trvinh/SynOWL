@@ -1,0 +1,8 @@
+##gff-version 3
+##sequence-region c1 1 8400
+c1	synthetic	CDS	100	1000	.	+	0	ID=cds-tax11_reversed_nostrand_ctx001;Parent=gene-tax11_reversed_nostrand_ctx001;Name=tax11_reversed_nostrand_ctx001;protein_id=tax11_reversed_nostrand_ctx001;locus_tag=tax11_reversed_nostrand_ctx001;product=hypothetical protein
+c1	synthetic	CDS	1300	2200	.	+	0	ID=cds-tax11_reversed_nostrand_D1;Parent=gene-tax11_reversed_nostrand_D1;Name=tax11_reversed_nostrand_D1;protein_id=tax11_reversed_nostrand_D1;locus_tag=tax11_reversed_nostrand_D1;product=seed D ortholog
+c1	synthetic	CDS	2500	3400	.	+	0	ID=cds-tax11_reversed_nostrand_C1;Parent=gene-tax11_reversed_nostrand_C1;Name=tax11_reversed_nostrand_C1;protein_id=tax11_reversed_nostrand_C1;locus_tag=tax11_reversed_nostrand_C1;product=seed C ortholog
+c1	synthetic	CDS	3700	4600	.	+	0	ID=cds-tax11_reversed_nostrand_B1;Parent=gene-tax11_reversed_nostrand_B1;Name=tax11_reversed_nostrand_B1;protein_id=tax11_reversed_nostrand_B1;locus_tag=tax11_reversed_nostrand_B1;product=seed B ortholog
+c1	synthetic	CDS	4900	5800	.	+	0	ID=cds-tax11_reversed_nostrand_A1;Parent=gene-tax11_reversed_nostrand_A1;Name=tax11_reversed_nostrand_A1;protein_id=tax11_reversed_nostrand_A1;locus_tag=tax11_reversed_nostrand_A1;product=seed A ortholog
+c1	synthetic	CDS	6100	7000	.	+	0	ID=cds-tax11_reversed_nostrand_ctx002;Parent=gene-tax11_reversed_nostrand_ctx002;Name=tax11_reversed_nostrand_ctx002;protein_id=tax11_reversed_nostrand_ctx002;locus_tag=tax11_reversed_nostrand_ctx002;product=hypothetical protein

@@ -1,0 +1,28 @@
+cff-version: 1.2.0
+message: "If you use SynOWL in your research, please cite it as below."
+title: "SynOWL: Orthologous Window Locator for gene-level synteny analysis"
+abstract: >-
+  SynOWL locates an ordered window of neighbouring seed genes in every genome of
+  an ortholog table and judges how well the neighbourhood held together, scored
+  on the number of genes separating consecutive seed orthologs rather than on
+  base-pair distance. It resolves one-to-many orthology by contig-local
+  clustering, separates gene-order inversion from strand concordance, reports a
+  second axis for seed orthologs dispersed across loci or contigs, and renders
+  the complete gene interval, context genes included, as one row per genome in a
+  self-contained interactive viewer.
+type: software
+authors:
+  - family-names: Tran
+    given-names: Vinh
+    orcid: "https://orcid.org/0000-0001-6772-7595"
+version: 0.0.1
+license: MIT
+repository-code: "https://github.com/trvinh/SynOWL"
+url: "https://github.com/trvinh/SynOWL"
+keywords:
+  - bioinformatics
+  - comparative genomics
+  - synteny
+  - gene order
+  - orthologs
+  - gene clusters

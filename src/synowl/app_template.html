@@ -1,0 +1,767 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SynOWL</title>
+<style>
+/*__VIEWER_STYLE__*/
+
+/* ---------------------------------------------------------------- app UI */
+#setup{flex:1;overflow:auto;padding:26px 22px 60px}
+#setupInner{max-width:940px;margin:0 auto}
+#setup h1.app{font-size:19px;margin:0 0 4px;font-weight:650;letter-spacing:-.01em}
+#setup p.lead{color:var(--muted);margin:0 0 22px;font-size:13px;max-width:62ch}
+fieldset{border:1px solid var(--line);border-radius:10px;padding:14px 16px 16px;margin:0 0 16px;
+         background:var(--panel)}
+legend{padding:0 7px;font-weight:600;font-size:12.5px;color:var(--muted);
+       text-transform:uppercase;letter-spacing:.06em}
+.f{display:grid;grid-template-columns:168px 1fr auto;gap:8px;align-items:center;margin:8px 0}
+.f > label{color:var(--muted);font-size:12.5px;text-align:right}
+.f .hint{grid-column:2 / -1;color:var(--muted);font-size:11.5px;margin:-4px 0 4px}
+.f input[type=text],.f textarea,.f select{width:100%;font:inherit;padding:5px 8px;
+  border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.f textarea{min-height:64px;resize:vertical;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font-size:12px}
+.f input[type=number]{width:88px;font:inherit;padding:5px 8px;border:1px solid var(--line);
+  border-radius:6px;background:var(--bg);color:var(--ink)}
+.f.num{grid-template-columns:168px auto 1fr}
+.row3{display:flex;gap:22px;flex-wrap:wrap;align-items:center}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600;
+  padding:7px 18px;border-radius:7px}
+button.primary:disabled{opacity:.45;cursor:default}
+button.ghost{padding:5px 10px}
+.actions{display:flex;gap:12px;align-items:center;margin-top:18px}
+#status{font-size:12.5px;color:var(--muted);min-height:20px}
+#status.err{color:#d4483b;white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;font-size:11.5px}
+.scanbox{font-size:12px;color:var(--muted);margin-top:6px;line-height:1.6}
+.scanbox b{color:var(--ink);font-weight:600}
+details.adv{margin-top:6px}
+details.adv > summary{cursor:pointer;color:var(--muted);font-size:12.5px;user-select:none}
+.bar{height:4px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:8px;
+     display:none;max-width:420px}
+.bar > i{display:block;height:100%;background:var(--accent);width:0;transition:width .15s}
+
+#appbar{display:flex;align-items:center;gap:14px;padding:8px 14px;background:var(--panel);
+        border-bottom:1px solid var(--line);font-size:12.5px}
+#appbar .sp{flex:1}
+#appbar .sum{color:var(--muted)}
+#viewerWrap{flex:1;display:flex;flex-direction:column;min-height:0}
+#viewerWrap[hidden]{display:none}
+#viewerWrap > header > h1{display:none}
+#viewerWrap > header{padding-top:8px}
+#setup[hidden]{display:none}
+
+.modal{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.42);display:flex;
+       align-items:center;justify-content:center}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;width:min(720px,92vw);
+      max-height:80vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(0,0,0,.34)}
+.mhead{padding:12px 14px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center}
+.mhead input{flex:1;font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:6px;
+  background:var(--bg);color:var(--ink);font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.mlist{flex:1;overflow:auto;padding:6px 0}
+.mrow{display:flex;gap:9px;align-items:center;padding:5px 16px;cursor:pointer;font-size:13px}
+.mrow:hover{background:var(--panel)}
+.mrow .ic{width:15px;color:var(--muted)}
+.mrow .sz{margin-left:auto;color:var(--muted);font-size:11.5px}
+.mfoot{padding:11px 14px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end}
+button.help{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:50%;
+  width:17px;height:17px;min-width:17px;padding:0;font-size:11px;line-height:1;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;margin-left:5px}
+button.help:hover{color:var(--accent);border-color:var(--accent)}
+#help{position:fixed;z-index:50;max-width:380px;background:var(--panel);border:1px solid var(--line);
+  border-radius:9px;padding:11px 13px 12px;box-shadow:0 12px 34px rgba(0,0,0,.26);
+  font-size:12.5px;line-height:1.5}
+#help[hidden]{display:none}
+#help h4{margin:0 0 6px;font-size:12.5px;font-weight:600}
+#help p{margin:0 0 6px}
+#help p:last-child{margin-bottom:0}
+#help p.eg{background:var(--bg);border:1px solid var(--line);border-radius:5px;
+           padding:5px 7px;color:var(--muted)}
+#help code{background:var(--bg);border:1px solid var(--line);padding:0 4px;border-radius:4px;
+  font-size:11.5px;font-family:ui-monospace,Menlo,monospace}
+#setup h1.app .sub2{font-size:12.5px;font-weight:400;color:var(--muted);margin-left:10px;
+  letter-spacing:0}
+pre.cmd{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;
+  font-size:11.5px;overflow:auto;margin:8px 0 0;white-space:pre-wrap;word-break:break-all}
+</style>
+</head>
+<body>
+
+<!-- ------------------------------------------------------------- setup -->
+<div id="setup">
+  <div id="setupInner">
+    <h1 class="app">SynOWL <span class="sub2">Orthologous Window Locator</span></h1>
+
+    <fieldset>
+      <legend>Data</legend>
+      <div class="f">
+        <label for="orthologs">Ortholog table</label>
+        <input type="text" id="orthologs" placeholder="…/orthologs.phyloprofile  or  orthologs.tsv">
+        <button class="ghost" data-browse="orthologs" data-mode="file">Browse…</button>
+        <div class="hint">A .phyloprofile works directly — composite ids are decomposed.</div>
+      </div>
+      <div class="f">
+        <label for="gff_dir">GFF folder</label>
+        <input type="text" id="gff_dir" placeholder="…/gff_dir">
+        <button class="ghost" data-browse="gff_dir" data-mode="dir">Browse…</button>
+      </div>
+      <div class="f">
+        <label for="gff_map">…or GFF map file</label>
+        <input type="text" id="gff_map" placeholder="taxon_id ⇥ gff_path ⇥ assembly_id">
+        <button class="ghost" data-browse="gff_map" data-mode="file">Browse…</button>
+      </div>
+      <div class="f num">
+        <label for="assembly_prefix">Assembly prefix</label>
+        <input type="text" id="assembly_prefix" style="width:110px" placeholder="GCF_">
+        <span class="row3" style="margin-left:14px">
+          <label for="score_column" style="color:var(--muted);font-size:12.5px">Score column</label>
+          <input type="text" id="score_column" style="width:110px" placeholder="FAS_F">
+        </span>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Reference neighbourhood</legend>
+      <div class="f">
+        <label for="seed_mode">Seeds from</label>
+        <select id="seed_mode">
+          <option value="list">a list of seed genes</option>
+          <option value="window">one seed gene + a window around it</option>
+        </select>
+        <button class="help" data-help="seed_mode" title="what is this?">?</button>
+      </div>
+
+      <div id="modeList">
+        <div class="f">
+          <label for="seeds">Seeds</label>
+          <textarea id="seeds" placeholder="a path to a seed file, or paste one seed per line
+(optional second column = short label)"></textarea>
+          <button class="ghost" data-browse="seeds" data-mode="file">Browse…</button>
+        </div>
+        <div class="f">
+          <label for="regions">…or regions file</label>
+          <input type="text" id="regions" placeholder="region_id ⇥ A,B,C,D  (several neighbourhoods)">
+          <button class="ghost" data-browse="regions" data-mode="file">Browse…</button>
+        </div>
+      </div>
+
+      <div id="modeWindow" hidden>
+        <div class="f">
+          <label for="window_seed">Seed gene</label>
+          <select id="window_seed"><option value="">— set the data, then Rescan —</option></select>
+          <span></span>
+        </div>
+        <div class="f">
+          <label for="window_size">Neighbours each side</label>
+          <span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+            <input type="number" id="window_size" min="0" step="1" value="3" style="width:70px">
+            <select id="window_unit" style="width:auto">
+              <option value="seeds">seeds (genes with orthologs in the input ortholog table)</option>
+              <option value="genes">genes (physical neighbours in the reference)</option>
+            </select>
+          </span>
+          <button class="help" data-help="window_size" title="what is this?">?</button>
+        </div>
+        <div class="hint" id="windowHint" style="margin:-2px 0 8px 176px"></div>
+      </div>
+      <div class="f">
+        <label for="reference_gff">Reference</label>
+        <select id="reference_gff"><option value="">— set the data and seeds first —</option></select>
+        <span style="display:flex;gap:6px">
+          <button class="ghost" id="refBrowse">Browse…</button>
+          <button class="ghost" id="rescan">Rescan</button></span>
+        <div class="hint" id="scanHint"></div>
+      </div>
+      <div class="f">
+        <label for="reference_id_mode">Reference label</label>
+        <span style="display:flex;gap:8px;align-items:center">
+          <select id="reference_id_mode" style="width:150px">
+            <option value="taxon">taxon id</option>
+            <option value="assembly">assembly id</option>
+            <option value="custom">custom…</option>
+          </select>
+          <input type="text" id="reference_id" style="flex:1" placeholder="shown on the reference row">
+        </span>
+        <span></span>
+      </div>
+      <div class="scanbox" id="scanbox"></div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Parameters</legend>
+      <div class="row3">
+        <span><label for="distance_cutoff">Distance cutoff</label>
+          <input type="number" id="distance_cutoff" value="3" min="0" step="1"
+          ><button class="help" data-help="distance_cutoff" title="what is this?">?</button></span>
+        <span><label for="max_candidate_gap">Max candidate gap</label>
+          <input type="number" id="max_candidate_gap" placeholder="auto" min="1" step="1"
+          ><button class="help" data-help="max_candidate_gap" title="what is this?">?</button></span>
+        <span><label for="flank">Flank</label>
+          <input type="number" id="flank" value="0" min="0" step="1"
+          ><button class="help" data-help="flank" title="what is this?">?</button></span>
+      </div>
+      <details class="adv">
+        <summary>Advanced</summary>
+        <div class="f"><label for="gff_pattern">GFF pattern</label>
+          <input type="text" id="gff_pattern" value="{assembly}.gff"><span></span></div>
+        <div class="f"><label for="id_attributes">Id attributes</label>
+          <input type="text" id="id_attributes"><span></span></div>
+        <div class="f"><label for="feature_types">Feature types</label>
+          <input type="text" id="feature_types"><span></span></div>
+        <div class="f"><label for="seed_labels">Seed labels file
+            <button class="help" data-help="seed_labels" title="what is this?">?</button></label>
+          <input type="text" id="seed_labels">
+          <button class="ghost" data-browse="seed_labels" data-mode="file">Browse…</button></div>
+        <div class="f"><label for="no_links">External links</label>
+          <span><label class="chk"><input type="checkbox" id="no_links"> disable NCBI links</label></span>
+          <span></span></div>
+      </details>
+    </fieldset>
+
+    <div class="actions">
+      <button class="primary" id="runBtn">Run</button>
+      <button class="ghost" id="resultsBtn" hidden>Results &rarr;</button>
+      <div id="status"></div>
+    </div>
+    <div class="bar" id="bar"><i></i></div>
+    <pre class="cmd" id="cmd" hidden></pre>
+  </div>
+</div>
+
+<!-- ------------------------------------------------------------ viewer -->
+<div id="viewerWrap" hidden>
+  <div id="appbar">
+    <button class="ghost" id="backBtn">&larr; Inputs</button>
+    <b id="runTitle">SynOWL</b>
+    <span class="sum" id="runSum"></span>
+    <span class="sp"></span>
+    <button class="ghost" id="cmdBtn">CLI command</button>
+    <button class="primary" id="saveBtn">Save results…</button>
+  </div>
+  <!--__VIEWER_BODY__-->
+</div>
+
+<!-- ------------------------------------------------------ file browser -->
+<div id="help" hidden></div>
+
+<div class="modal" id="browser" hidden>
+  <div class="mbox">
+    <div class="mhead">
+      <b id="brTitle">Choose a file</b>
+      <input type="text" id="brPath" spellcheck="false">
+      <button class="ghost" id="brGo">Go</button>
+    </div>
+    <div class="mlist" id="brList"></div>
+    <div class="mfoot">
+      <span id="brNote" style="margin-right:auto;color:var(--muted);font-size:11.5px"></span>
+      <button class="ghost" id="brCancel">Cancel</button>
+      <button class="primary" id="brPick">Use this folder</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/*__VIEWER_JS__*/
+</script>
+
+<script>
+"use strict";
+/* ===================================================================== app */
+const A = id => document.getElementById(id);
+/* the viewer script already defines a global esc(); use a distinct name here so
+   the two top-level scripts can never collide */
+const escA = s => String(s).replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const FIELDS = ["orthologs","gff_dir","gff_map","assembly_prefix","score_column","seeds",
+                "regions","reference_gff","gff_pattern","id_attributes","feature_types",
+                "seed_labels","reference_id","distance_cutoff","max_candidate_gap","flank",
+                "seed_mode","window_seed","window_size","window_unit"];
+let currentJob = null, lastCommand = "";
+
+async function api(path, body){
+  const opt = body === undefined ? {} :
+    {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)};
+  const r = await fetch(path, opt);
+  const j = await r.json();
+  if(j && j.error) throw new Error(j.error);
+  return j;
+}
+function cfg(){
+  const o = {};
+  for(const f of FIELDS) o[f] = A(f).value.trim();
+  o.no_links = A("no_links").checked;
+  // whichever mode is not showing must not leak into the run -- except the
+  // seed file, which still supplies the short labels drawn in the gene boxes
+  if(o.seed_mode === "window"){ o.regions = ""; }
+  else { o.window_seed = ""; }
+  return o;
+}
+function windowMode(){ return A("seed_mode").value === "window"; }
+function syncSeedMode(){
+  const w = windowMode();
+  A("modeWindow").hidden = !w;
+  A("modeList").hidden = w;
+  describeWindow();
+}
+/* The window is read off the reference, so it is worth saying what the current
+   numbers actually mean before a run spends time proving it. */
+function describeWindow(){
+  const hint = A("windowHint");
+  if(!hint) return;
+  if(!windowMode()){ hint.textContent = ""; return; }
+  const sel = A("window_seed"), n = parseInt(A("window_size").value || "0", 10);
+  const unit = A("window_unit").value;
+  const who = (sel.selectedIndex >= 0 && sel.value) ? sel.options[sel.selectedIndex].textContent : "";
+  if(!who){ hint.textContent = "Pick a seed gene — press Rescan if the list is empty."; return; }
+  const tail = " Counted along the reference contig that carries it, so seeds on "
+             + "any other contig are out of reach whatever the size.";
+  hint.textContent = (unit === "seeds"
+    ? who + " plus the " + n + " nearest seed" + (n === 1 ? "" : "s") + " on each side — "
+          + (2*n + 1) + " seeds, whatever sits between them."
+    : who + " plus every gene within " + n + " position" + (n === 1 ? "" : "s")
+          + " of it in the reference; those with orthologs in the input ortholog table "
+          + "become seeds.")
+    + tail;
+}
+function say(msg, isErr){
+  const el = A("status");
+  el.textContent = msg || "";
+  el.className = isErr ? "err" : "";
+}
+
+/* ------------------------------------------------------- file browser */
+let brMode = "file", brTarget = null, brCwd = "", brFilePick = null;
+async function brLoad(path){
+  const d = await api("/api/browse?path=" + encodeURIComponent(path || ""));
+  brCwd = d.path;
+  A("brPath").value = d.path;
+  const list = A("brList");
+  list.innerHTML = "";
+  if(d.parent){
+    const up = document.createElement("div");
+    up.className = "mrow"; up.innerHTML = '<span class="ic">↩</span><span>..</span>';
+    up.onclick = ()=>brLoad(d.parent);
+    list.appendChild(up);
+  }
+  for(const e of d.entries){
+    if(!e.dir && brMode === "dir") continue;
+    const row = document.createElement("div");
+    row.className = "mrow";
+    row.innerHTML = '<span class="ic">' + (e.dir ? "▸" : "·") + "</span><span></span>" +
+                    (e.dir ? "" : '<span class="sz">' + (e.size/1024).toFixed(0) + " KB</span>");
+    row.children[1].textContent = e.name;
+    const full = d.path.replace(/\/$/, "") + "/" + e.name;
+    row.onclick = ()=>{ if(e.dir) brLoad(full); else if(brMode === "file") brDone(full); };
+    list.appendChild(row);
+  }
+  A("brNote").textContent = d.entries.length + " entries" + (d.error ? " · " + d.error : "");
+}
+function brDone(path){
+  if(brFilePick){ return brFilePick(path); }
+  A("browser").hidden = true;
+  if(brTarget){ A(brTarget).value = path; onInputChanged(); }
+}
+function openBrowser(target, mode){
+  brTarget = target; brMode = mode;
+  A("brTitle").textContent = mode === "dir" ? "Choose a folder" : "Choose a file";
+  A("brPick").textContent = mode === "dir" ? "Use this folder" : "Use this folder as path";
+  A("browser").hidden = false;
+  const start = A(target).value.trim();
+  brLoad(start || "");
+}
+for(const b of document.querySelectorAll("[data-browse]"))
+  b.onclick = ()=>openBrowser(b.dataset.browse, b.dataset.mode);
+A("brCancel").onclick = ()=>{ A("browser").hidden = true; };
+A("brPick").onclick = ()=>brDone(brCwd);
+A("brGo").onclick = ()=>brLoad(A("brPath").value);
+A("brPath").onkeydown = e=>{ if(e.key === "Enter") brLoad(A("brPath").value); };
+A("browser").onclick = e=>{ if(e.target.id === "browser") A("browser").hidden = true; };
+
+/* --------------------------------------------------------------- scan */
+let scanTimer = null, scanning = false;
+function onInputChanged(){
+  clearTimeout(scanTimer);
+  scanTimer = setTimeout(doScan, 400);
+}
+for(const f of ["orthologs","gff_dir","gff_map","seeds","assembly_prefix",
+                "gff_pattern","id_attributes","feature_types"])
+  A(f).addEventListener("input", onInputChanged);
+A("rescan").onclick = ()=>doScan(true);
+A("refBrowse").onclick = ()=>{
+  brMode = "file"; brTarget = null;
+  A("brTitle").textContent = "Choose a reference GFF";
+  A("browser").hidden = false;
+  brLoad((A("orthologs").value || "").replace(/\/[^\/]*$/, ""));
+  const restore = A("brPick").onclick;
+  const done = (path)=>{
+    const sel = A("reference_gff");
+    let opt = [...sel.options].find(o=>o.value === path);
+    if(!opt){ opt = document.createElement("option");
+              opt.value = path; opt.textContent = path.split("/").pop() + "  —  chosen manually";
+              sel.insertBefore(opt, sel.firstChild.nextSibling); }
+    sel.value = path;
+    A("browser").hidden = true;
+    A("brPick").onclick = restore;
+    brFilePick = null;
+  };
+  brFilePick = done;
+  A("brPick").onclick = ()=>done(brCwd);
+};
+
+async function doScan(force){
+  const c = cfg();
+  if(!c.orthologs || (!c.gff_dir && !c.gff_map)) return;
+  if(!windowMode() && !c.seeds && !c.regions) return;
+  if(scanning && !force) return;
+  scanning = true;
+  A("scanbox").innerHTML = "scanning GFFs…";
+  try{
+    const d = await api("/api/scan", c);
+    if(d.diagnosis){
+      A("scanbox").innerHTML =
+        "<div style='color:#d4483b;white-space:pre-wrap;font-family:ui-monospace,Menlo,monospace;" +
+        "font-size:11.5px;line-height:1.55'>" + escA(d.diagnosis) + "</div>" +
+        (d.suggested_prefix
+          ? "<button class='primary' id='applyPrefix' style='margin-top:9px'>Set assembly prefix to \u201c" +
+            escA(d.suggested_prefix) + "\u201d and rescan</button>" : "");
+      const btn = A("applyPrefix");
+      if(btn) btn.onclick = ()=>{ A("assembly_prefix").value = d.suggested_prefix; doScan(true); };
+      scanning = false;
+      return;
+    }
+    const sel = A("reference_gff");
+    if(document.activeElement === sel){        // never rebuild under the user's cursor
+      scanning = false;
+      return;
+    }
+    const keep = sel.value;
+    sel.innerHTML = "";
+    const none = document.createElement("option");
+    none.value = ""; none.textContent = "— none (no reference row, no strand comparison) —";
+    sel.appendChild(none);
+
+    const addOpt = (parent, cand)=>{
+      const o = document.createElement("option");
+      o.value = cand.path;
+      o.textContent = cand.label;                       // identity only
+      o.dataset.taxon = cand.taxon || "";
+      o.dataset.assembly = cand.assembly || "";
+      o.dataset.stats = cand.stats || "";
+      parent.appendChild(o);
+    };
+    const all = d.assemblies || [];
+    const mapped = all.filter(a=>a.from_table);
+    const loose  = all.filter(a=>!a.from_table);
+    if(mapped.length){
+      const g = document.createElement("optgroup");
+      g.label = "Assemblies from the GFF map / folder (" + mapped.length + ")";
+      for(const a of mapped) addOpt(g, a);
+      sel.appendChild(g);
+    }
+    if(loose.length){
+      const g2 = document.createElement("optgroup");
+      g2.label = "Other GFF files found beside the data (" + loose.length + ")";
+      for(const a of loose) addOpt(g2, a);
+      sel.appendChild(g2);
+    }
+    const best = d.candidates.length ? d.candidates[0] : null;
+    sel.value = (keep && [...sel.options].some(o=>o.value === keep)) ? keep
+              : (best ? best.path : "");
+    bestPath = best ? best.path : "";
+    describeReference();
+    fillSeedPicker(d.table_seeds || []);
+    A("scanbox").innerHTML =
+      "<b>" + d.n_ortholog_rows + "</b> ortholog rows · <b>" + d.n_genomes + "</b> genomes with a GFF" +
+      (d.n_unresolved ? " · <b>" + d.n_unresolved + "</b> without one" : "") +
+      (d.n_parse_failures ? " · " + d.n_parse_failures + " unparsable" : "") +
+      " · <b>" + d.n_seeds + "</b> seeds · " +
+      (d.candidates.length
+        ? d.candidates.length + " reference candidates of " + d.n_scanned + " GFFs scanned, best first"
+        : "<span style='color:#d4483b'>none of the " + d.n_scanned + " GFFs scanned contains these " +
+          "seed ids &mdash; the reference's own gene ids must equal the seeds; " +
+          "use <b>Browse…</b> to pick it, or run without a reference</span>");
+  }catch(err){
+    A("scanbox").innerHTML = "<span style='color:#d4483b'>" + err.message + "</span>";
+  }
+  scanning = false;
+}
+
+/* The anchor can only be a seed the ortholog table knows: one that is not in it
+   has no orthologs anywhere, so there would be nothing to compare it against. */
+function fillSeedPicker(seeds){
+  const sel = A("window_seed");
+  if(document.activeElement === sel) return;
+  const keep = sel.value;
+  sel.innerHTML = "";
+  if(!seeds.length){
+    const o = document.createElement("option");
+    o.value = ""; o.textContent = "— no seeds found in the ortholog table —";
+    sel.appendChild(o);
+    describeWindow();
+    return;
+  }
+  const head = document.createElement("option");
+  head.value = ""; head.textContent = "— pick one of " + seeds.length + " seeds —";
+  sel.appendChild(head);
+  for(const s of seeds){
+    const o = document.createElement("option");
+    o.value = s.id; o.textContent = s.text;
+    sel.appendChild(o);
+  }
+  sel.value = (keep && seeds.some(s=>s.id === keep)) ? keep : "";
+  describeWindow();
+}
+
+/* ------------------------------------------------- reference label (#5) */
+function refOption(){
+  const sel = A("reference_gff");
+  return sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+}
+let bestPath = "";
+function describeReference(){
+  const o = refOption(), hint = A("scanHint");
+  if(!o || !o.value){ hint.textContent = ""; syncRefLabel(); return; }
+  const stats = o.dataset.stats || "";
+  const lead = (o.value === bestPath) ? "Best candidate: " : "Selected: ";
+  hint.textContent = lead + o.textContent + (stats ? "  —  " + stats : "");
+  syncRefLabel();
+}
+
+function syncRefLabel(){
+  const mode = A("reference_id_mode").value;
+  if(mode === "custom") return;                  // the user is driving
+  const o = refOption();
+  if(!o || !o.value){ A("reference_id").value = ""; return; }
+  const taxon = o.dataset.taxon || "", asm = o.dataset.assembly || "";
+  A("reference_id").value = (mode === "assembly" ? (asm || taxon) : (taxon || asm)) ||
+                            o.value.split("/").pop().replace(/\.(gff3?|gz)$/g, "");
+}
+A("reference_gff").addEventListener("change", describeReference);
+A("seed_mode").addEventListener("change", ()=>{ syncSeedMode(); doScan(true); });
+A("window_seed").addEventListener("change", describeWindow);
+A("window_size").addEventListener("input", describeWindow);
+A("window_unit").addEventListener("change", describeWindow);
+syncSeedMode();
+A("reference_id_mode").addEventListener("change", syncRefLabel);
+A("reference_id").addEventListener("input", ()=>{ A("reference_id_mode").value = "custom"; });
+
+/* ------------------------------------------------------- help popups (#4) */
+const HELP = {
+  distance_cutoff: ["Distance cutoff",
+    "<p>The synteny criterion itself: a region counts as syntenic when " +
+    "<code>max_gap &le; cutoff</code>, where <code>max_gap</code> is the largest number of " +
+    "non-seed genes sitting between two <i>consecutive</i> seed orthologs.</p>" +
+    "<p>Counted in <b>genes, never base pairs</b>. Two seeds 40 kb apart with nothing " +
+    "between them have a gap of 0; two seeds 2 kb apart with one gene wedged between them " +
+    "have a gap of 1. Gene density differs between genomes, so a base-pair threshold would " +
+    "quietly mean something different in each one.</p>" +
+    "<p>It is a threshold applied to a measurement already taken, which is why the viewer " +
+    "can re-apply it live: <code>max_gap</code> is a fact about the genome, and comparing it " +
+    "with your number is arithmetic the browser does for every genome in milliseconds. " +
+    "<b>No re-run needed</b> — unlike Max candidate gap and Flank.</p>" +
+    "<p class='eg'>Seeds at <code>A . . B C</code> → gaps 2 and 0, " +
+    "<code>max_gap 2</code>: syntenic at cutoff 2 or more, not at cutoff 1.</p>"],
+  max_candidate_gap: ["Max candidate gap",
+    "<p>Used <b>once, early</b>: the seed orthologs found in a genome are sorted along each " +
+    "contig, and wherever two consecutive ones are further apart than this, the run is cut " +
+    "and a <b>new candidate region</b> begins. Each piece is then analysed and ranked, and " +
+    "the best becomes that genome's row.</p>" +
+    "<p>So it draws the region boundaries, while the cutoff judges what ends up inside them. " +
+    "It is also how one-to-many orthology is resolved: a genome carrying the cluster twice " +
+    "yields two candidates instead of one region with a meaningless gap through its middle.</p>" +
+    "<p><b>Raise it</b> when the cluster is genuinely spread out — long insertions, mobile " +
+    "elements, or seeds that are not neighbours in the reference either — and genomes you " +
+    "expect to be intact come back with few seeds and several loci. <b>Lower it</b> when " +
+    "duplicated or tandem-arrayed clusters are being welded into one region with implausible " +
+    "internal gaps and repeated seeds.</p>" +
+    "<p>Leave it empty for <b>auto</b> = <code>max(10, 3 × cutoff)</code>, recomputed as " +
+    "the cutoff changes. That is a generic default, not a reading of your data: it assumes a " +
+    "compact cluster and knows nothing about how far apart your seeds actually are. Keep any " +
+    "value you set comfortably <i>above</i> the cutoff — below it, no surviving region " +
+    "could ever contain a gap that large.</p>" +
+    "<p>Needs a re-run to change, and it caps the viewer's cutoff slider: anything wider was " +
+    "split before the viewer ever saw it, so dragging past it does nothing.</p>"],
+  flank: ["Flank",
+    "<p>How many extra genes to draw beyond <i>each end</i> of a region, as grey context, so " +
+    "you can see what the neighbourhood runs into instead of having the row stop dead on the " +
+    "first and last seed.</p>" +
+    "<p>It never affects the analysis. Gaps are measured <i>between</i> seeds, so genes " +
+    "outside the anchors cannot change <code>max_gap</code>, the gene order, the orientation " +
+    "or the status. It does add rows to <code>genes.tsv</code>, and it applies to the " +
+    "reference line too.</p>" +
+    "<p>Clipped at contig ends, so asking for 3 near an edge quietly gives you fewer. " +
+    "Needs a re-run to change. 1–2 is usually enough.</p>"],
+  seed_mode: ["Where the seeds come from",
+    "<p><b>A list of seed genes</b> \u2014 a file or a regions file. You decide which genes " +
+    "make up the neighbourhood, and the order is whatever the reference has them in.</p>" +
+    "<p><b>One seed gene + a window</b> \u2014 name a single gene and let the reference supply " +
+    "its neighbours. Useful when you know the gene you care about but not yet the cluster " +
+    "around it. It needs a reference: upstream and downstream are positions in a genome, and " +
+    "without one there is nowhere to count.</p>"],
+  window_size: ["Neighbours each side",
+    "<p>What the number counts is the whole question:</p>" +
+    "<p><b>seeds</b> \u2014 neighbouring genes <i>that have orthologs in the input ortholog table</i>. " +
+    "Always gives 2N+1 usable seeds, however far apart they sit; genes in between still show " +
+    "up as grey context. This is almost always what you want.</p>" +
+    "<p><b>genes</b> \u2014 physical neighbours on the reference contig, of which the ones " +
+    "in the input ortholog table become seeds. Literal, and free to come back with one seed or none: that is a " +
+    "real answer about the neighbourhood, but with fewer than two seeds there is no gene order " +
+    "to judge.</p>" +
+    "<p>Either way the counting happens <b>along the contig the anchor sits on</b>. " +
+    "A window never crosses to another contig, at any size, so a gene cluster split " +
+    "across two contigs is reached by picking an anchor on each.</p>"],
+  seed_labels: ["Seed labels file",
+    "<p>Two columns, <code>seed_id &#8677; short_label</code> \u2014 the short label is what gets " +
+    "drawn inside the gene boxes, which are only about four characters wide.</p>" +
+    "<p>Without it, long accessions are labelled by their rank in the reference order. " +
+    "A seed file's own second column already does this; use this field to override it, or when " +
+    "the seed order comes from a regions file instead.</p>"],
+};
+const helpBox = A("help");
+function showHelp(key, anchor){
+  const entry = HELP[key];
+  if(!entry) return;
+  helpBox.innerHTML = "<h4>" + escA(entry[0]) + "</h4>" + entry[1];
+  helpBox.hidden = false;
+  const r = anchor.getBoundingClientRect(), b = helpBox.getBoundingClientRect();
+  helpBox.style.left = Math.max(8, Math.min(window.innerWidth - b.width - 8, r.left - 8)) + "px";
+  helpBox.style.top  = (r.bottom + 8 + b.height > window.innerHeight
+                        ? Math.max(8, r.top - b.height - 8) : r.bottom + 8) + "px";
+}
+document.addEventListener("click", e=>{
+  const btn = e.target.closest("button.help");
+  if(btn){
+    e.preventDefault();
+    if(!helpBox.hidden && helpBox.dataset.key === btn.dataset.help){
+      helpBox.hidden = true; helpBox.dataset.key = ""; return;
+    }
+    helpBox.dataset.key = btn.dataset.help;
+    return showHelp(btn.dataset.help, btn);
+  }
+  if(!helpBox.contains(e.target)){ helpBox.hidden = true; helpBox.dataset.key = ""; }
+});
+window.addEventListener("keydown", e=>{ if(e.key === "Escape") helpBox.hidden = true; });
+
+/* ---------------------------------------------------------------- run */
+let runTitleText = "Synteny";
+A("runBtn").onclick = async ()=>{
+  syncRefLabel();
+  const c = cfg();
+  if(c.seed_mode === "window"){
+    if(!c.window_seed){ say("Pick a seed gene for the window first.", true); return; }
+    if(!c.reference_gff){
+      say("A window needs a reference: upstream and downstream are positions in a genome.", true);
+      return;
+    }
+  }
+  if(!c.reference_id && c.reference_gff)
+    c.reference_id = c.reference_gff.split("/").pop().replace(/\.(gff3?|gz)$/g, "");
+  runTitleText = c.reference_id || "SynOWL";
+  A("runBtn").disabled = true;
+  A("bar").style.display = "block";
+  say("starting…");
+  try{
+    const job = await api("/api/run", c);
+    currentJob = job.id;
+    lastCommand = job.command || "";
+    await poll(job.id);
+  }catch(err){
+    say(err.message, true);
+    A("runBtn").disabled = false;
+    A("bar").style.display = "none";
+  }
+};
+
+function poll(id){
+  return new Promise((resolve, reject)=>{
+    const tick = async ()=>{
+      let s;
+      try{ s = await api("/api/job?id=" + id); }
+      catch(e){ return reject(e); }
+      if(s.total) A("bar").firstElementChild.style.width =
+        Math.round(100 * s.done / s.total) + "%";
+      say(s.stage + (s.total ? "  " + s.done + " / " + s.total : "") + "…");
+      if(s.state === "running") return setTimeout(tick, 180);
+      A("runBtn").disabled = false;
+      A("bar").style.display = "none";
+      if(s.state === "error"){ say(s.error + "\n" + (s.message||""), true); return reject(new Error(s.error)); }
+      say("");
+      const payload = await api("/api/payload?id=" + id);
+      showViewer(payload, s);
+      resolve();
+    };
+    tick();
+  });
+}
+
+let haveResults = false;
+function showResults(){
+  A("setup").hidden = true;
+  A("viewerWrap").hidden = false;
+  if(typeof DATA !== "undefined" && DATA) layout();   // the canvas was hidden: re-measure
+}
+function showViewer(payload, status){
+  haveResults = true;
+  A("resultsBtn").hidden = false;
+  A("runBtn").textContent = "Re-run";
+  A("setup").hidden = true;
+  A("viewerWrap").hidden = false;
+  A("runTitle").textContent = runTitleText;
+  A("vtitle").textContent = runTitleText;
+  A("runSum").textContent = "";      // the viewer's own footer already carries the counts
+  bootViewer(payload);            // same entry point the standalone file uses
+}
+
+A("backBtn").onclick = ()=>{
+  A("viewerWrap").hidden = true;
+  A("setup").hidden = false;
+};
+/* returning to the results must never re-run: the calculation can be long, and
+   the viewer keeps its zoom, filters and selection exactly as they were */
+A("resultsBtn").onclick = showResults;
+A("cmdBtn").onclick = ()=>{
+  const box = A("cmd");
+  box.textContent = lastCommand;
+  A("viewerWrap").hidden = true;
+  A("setup").hidden = false;
+  box.hidden = false;
+  box.scrollIntoView({behavior:"smooth", block:"nearest"});
+};
+
+/* --------------------------------------------------------------- save */
+A("saveBtn").onclick = ()=>{
+  brMode = "dir"; brTarget = null;
+  A("brTitle").textContent = "Save results into…";
+  A("brPick").textContent = "Save here";
+  A("browser").hidden = false;
+  const start = (cfg().orthologs || "").replace(/\/[^\/]*$/, "");
+  brLoad(start || "");
+  A("brPick").onclick = async ()=>{
+    const outdir = brCwd;
+    A("browser").hidden = true;
+    A("runSum").textContent = "saving…";
+    try{
+      const d = await api("/api/save", {id: currentJob, outdir: outdir,
+                                        title: A("runTitle").textContent});
+      A("runSum").textContent = "saved " + d.files.length + " files to " + d.outdir;
+    }catch(err){
+      A("runSum").textContent = "save failed: " + err.message;
+    }
+    A("brPick").onclick = ()=>brDone(brCwd);     // restore normal picking
+  };
+};
+
+/* --------------------------------------------------------------- init */
+wireOnce();
+(async ()=>{
+  try{
+    const d = await api("/api/start");
+    A("id_attributes").value = d.defaults.id_attributes;
+    A("feature_types").value = d.defaults.feature_types;
+  }catch(e){ /* defaults stay blank; the server fills them in anyway */ }
+})();
+</script>
+</body>
+</html>

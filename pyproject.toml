@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "synowl"
+dynamic = ["version"]                    # single-sourced from src/synowl/_version.py
+description = "Gene-level synteny of seed-gene neighbourhoods across many taxa, with an interactive viewer"
+readme = "README.md"
+requires-python = ">=3.9"
+# PEP 639: an SPDX expression, with the licence text shipped alongside.
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Vinh Tran", email = "trvinh@gmail.com" }]
+maintainers = [{ name = "Vinh Tran", email = "trvinh@gmail.com" }]
+keywords = [
+    "bioinformatics",
+    "comparative genomics",
+    "synteny",
+    "gene order",
+    "orthologs",
+    "gene clusters",
+    "GFF",
+    "visualization",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = []                        # the core tool is pure standard library
+
+[project.optional-dependencies]
+parquet = ["pyarrow>=12"]
+dev = ["pytest>=7", "build>=1.0", "twine>=5.0"]
+
+[project.urls]
+Homepage = "https://github.com/trvinh/SynOWL"
+Repository = "https://github.com/trvinh/SynOWL"
+Issues = "https://github.com/trvinh/SynOWL/issues"
+Changelog = "https://github.com/trvinh/SynOWL/blob/main/CHANGELOG.md"
+
+[project.scripts]
+synowl = "synowl.app:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "synowl._version.__version__" }
+
+[tool.setuptools]
+package-dir = { "" = "src" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+# The viewer and app pages are templates read at run time, not source files that
+# get imported -- without this they are missing from the wheel and every run
+# fails on the first render.
+[tool.setuptools.package-data]
+synowl = ["*.html"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "tests"]

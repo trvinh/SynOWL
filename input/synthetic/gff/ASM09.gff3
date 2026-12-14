@@ -1,0 +1,18 @@
+##gff-version 3
+##sequence-region c1 1 4800
+c1	synthetic	CDS	100	1000	.	+	0	ID=cds-tax09_contig_end_A1;Parent=gene-tax09_contig_end_A1;Name=tax09_contig_end_A1;protein_id=tax09_contig_end_A1;locus_tag=tax09_contig_end_A1;product=seed A ortholog
+c1	synthetic	CDS	1300	2200	.	+	0	ID=cds-tax09_contig_end_B1;Parent=gene-tax09_contig_end_B1;Name=tax09_contig_end_B1;protein_id=tax09_contig_end_B1;locus_tag=tax09_contig_end_B1;product=seed B ortholog
+c1	synthetic	CDS	2500	3400	.	+	0	ID=cds-tax09_contig_end_C1;Parent=gene-tax09_contig_end_C1;Name=tax09_contig_end_C1;protein_id=tax09_contig_end_C1;locus_tag=tax09_contig_end_C1;product=seed C ortholog
+##sequence-region cw 1 15600
+cw	synthetic	CDS	100	1000	.	+	0	ID=cds-tax09_contig_end_w11;Parent=gene-tax09_contig_end_w11;Name=tax09_contig_end_w11;protein_id=tax09_contig_end_w11;locus_tag=tax09_contig_end_w11;product=seed w1 ortholog
+cw	synthetic	CDS	1300	2200	.	+	0	ID=cds-tax09_contig_end_ctx001;Parent=gene-tax09_contig_end_ctx001;Name=tax09_contig_end_ctx001;protein_id=tax09_contig_end_ctx001;locus_tag=tax09_contig_end_ctx001;product=hypothetical protein
+cw	synthetic	CDS	2500	3400	.	+	0	ID=cds-tax09_contig_end_ctx002;Parent=gene-tax09_contig_end_ctx002;Name=tax09_contig_end_ctx002;protein_id=tax09_contig_end_ctx002;locus_tag=tax09_contig_end_ctx002;product=hypothetical protein
+cw	synthetic	CDS	3700	4600	.	+	0	ID=cds-tax09_contig_end_w21;Parent=gene-tax09_contig_end_w21;Name=tax09_contig_end_w21;protein_id=tax09_contig_end_w21;locus_tag=tax09_contig_end_w21;product=seed w2 ortholog
+cw	synthetic	CDS	4900	5800	.	+	0	ID=cds-tax09_contig_end_w31;Parent=gene-tax09_contig_end_w31;Name=tax09_contig_end_w31;protein_id=tax09_contig_end_w31;locus_tag=tax09_contig_end_w31;product=seed w3 ortholog
+cw	synthetic	CDS	6100	7000	.	+	0	ID=cds-tax09_contig_end_ctx003;Parent=gene-tax09_contig_end_ctx003;Name=tax09_contig_end_ctx003;protein_id=tax09_contig_end_ctx003;locus_tag=tax09_contig_end_ctx003;product=hypothetical protein
+cw	synthetic	CDS	7300	8200	.	+	0	ID=cds-tax09_contig_end_w41;Parent=gene-tax09_contig_end_w41;Name=tax09_contig_end_w41;protein_id=tax09_contig_end_w41;locus_tag=tax09_contig_end_w41;product=seed w4 ortholog
+cw	synthetic	CDS	8500	9400	.	+	0	ID=cds-tax09_contig_end_ctx004;Parent=gene-tax09_contig_end_ctx004;Name=tax09_contig_end_ctx004;protein_id=tax09_contig_end_ctx004;locus_tag=tax09_contig_end_ctx004;product=hypothetical protein
+cw	synthetic	CDS	9700	10600	.	+	0	ID=cds-tax09_contig_end_ctx005;Parent=gene-tax09_contig_end_ctx005;Name=tax09_contig_end_ctx005;protein_id=tax09_contig_end_ctx005;locus_tag=tax09_contig_end_ctx005;product=hypothetical protein
+cw	synthetic	CDS	10900	11800	.	+	0	ID=cds-tax09_contig_end_ctx006;Parent=gene-tax09_contig_end_ctx006;Name=tax09_contig_end_ctx006;protein_id=tax09_contig_end_ctx006;locus_tag=tax09_contig_end_ctx006;product=hypothetical protein
+cw	synthetic	CDS	12100	13000	.	+	0	ID=cds-tax09_contig_end_w51;Parent=gene-tax09_contig_end_w51;Name=tax09_contig_end_w51;protein_id=tax09_contig_end_w51;locus_tag=tax09_contig_end_w51;product=seed w5 ortholog
+cw	synthetic	CDS	13300	14200	.	+	0	ID=cds-tax09_contig_end_w61;Parent=gene-tax09_contig_end_w61;Name=tax09_contig_end_w61;protein_id=tax09_contig_end_w61;locus_tag=tax09_contig_end_w61;product=seed w6 ortholog

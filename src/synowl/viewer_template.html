@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<style>
+  :root{
+    --bg:#ffffff; --panel:#f7f8fa; --line:#dfe3e8; --ink:#1b1f24; --muted:#5c6773;
+    --ctx:#c9d1d9; --ctx-ink:#6b7480; --accent:#2f6feb; --dim:0.16;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#12151a; --panel:#181c22; --line:#2a3038; --ink:#e6e9ee; --muted:#98a2b0;
+           --ctx:#39414c; --ctx-ink:#aab3c0; --accent:#5b8cff; --dim:0.22; }
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font:13px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+       background:var(--bg);color:var(--ink);display:flex;flex-direction:column;overflow:hidden}
+  header{padding:10px 14px 8px;border-bottom:1px solid var(--line);background:var(--panel)}
+  h1{font-size:14px;margin:0 0 8px;font-weight:600;letter-spacing:.01em}
+  h1 small{font-weight:400;color:var(--muted);margin-left:8px}
+  .ctrls{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+  .grp{display:flex;gap:6px;align-items:center}
+  .grp>label{color:var(--muted);white-space:nowrap}
+  input[type=number],input[type=search],select{
+    font:inherit;padding:3px 6px;border:1px solid var(--line);border-radius:5px;
+    background:var(--bg);color:var(--ink)}
+  input[type=number]{width:60px}
+  input[type=search]{width:190px}
+  input[type=range]{width:120px;vertical-align:middle}
+  button{font:inherit;padding:3px 9px;border:1px solid var(--line);border-radius:5px;
+         background:var(--bg);color:var(--ink);cursor:pointer}
+  button:hover{border-color:var(--accent)}
+  .chk{display:flex;gap:4px;align-items:center;cursor:pointer;user-select:none;color:var(--muted)}
+  .chk input{margin:0}
+  #stats{display:flex;flex-wrap:wrap;gap:6px;padding:7px 14px;border-bottom:1px solid var(--line);
+         background:var(--panel);font-size:12px}
+  .pill{display:inline-flex;align-items:center;gap:5px;padding:2px 8px;border-radius:11px;
+        border:1px solid var(--line);cursor:pointer;user-select:none;background:var(--bg)}
+  .pill .sw{width:9px;height:9px;border-radius:2px}
+  .pill.off{opacity:.38}
+  .pill b{font-weight:600}
+  #scroller{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;outline:none}
+  #cv{position:sticky;top:0;left:0;z-index:2;display:block}
+  #spacer{position:relative;z-index:1}
+  #tip{position:fixed;z-index:9;pointer-events:none;display:none;max-width:330px;
+       background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px 10px;
+       box-shadow:0 6px 22px rgba(0,0,0,.18);font-size:12px;line-height:1.45}
+  #tip .k{color:var(--muted);display:inline-block;min-width:64px}
+  #tip h4{margin:0 0 5px;font-size:12.5px}
+  footer{padding:5px 14px;border-top:1px solid var(--line);background:var(--panel);
+         color:var(--muted);font-size:11.5px;display:flex;gap:16px;flex-wrap:wrap}
+  #panel{position:fixed;right:16px;bottom:42px;width:344px;max-height:62vh;overflow:auto;
+         z-index:12;background:var(--panel);border:1px solid var(--line);border-radius:9px;
+         box-shadow:0 10px 34px rgba(0,0,0,.24);padding:12px 14px 13px;font-size:12.5px}
+  #panel[hidden]{display:none}
+  #panel h3{margin:0 22px 9px 0;font-size:13px;font-weight:600;line-height:1.35;word-break:break-all}
+  #panel .r{display:grid;grid-template-columns:74px 1fr;gap:2px 8px;margin:3px 0}
+  #panel .r span{color:var(--muted)}
+  #panel .r div{word-break:break-all}
+  #panel a{color:var(--accent);text-decoration:none;border-bottom:1px solid transparent}
+  #panel a:hover{border-bottom-color:var(--accent)}
+  #panel .sub{color:var(--muted);font-size:11.5px;margin-top:9px;padding-top:8px;
+              border-top:1px solid var(--line)}
+  #panelClose{position:absolute;top:7px;right:8px;border:none;background:transparent;
+              color:var(--muted);font-size:17px;line-height:1;padding:2px 5px;cursor:pointer}
+  #panelClose:hover{color:var(--ink)}
+  kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;
+      font:inherit;font-size:10.5px}
+</style>
+</head>
+<body>
+<!--VIEWER_BODY_START-->
+<header>
+  <h1>__TITLE__ <small id="sub"></small></h1>
+  <div class="ctrls">
+    <div class="grp"><label for="region">Region</label><select id="region"></select></div>
+    <div class="grp"><label for="cutoff">Distance cutoff</label>
+      <input type="number" id="cutoff" min="0" step="1" value="3">
+      <input type="range" id="cutoffR" min="0" step="1" value="3"></div>
+    <div class="grp"><label for="q">Search</label>
+      <input type="search" id="q" placeholder="taxon or assembly"></div>
+    <div class="grp"><label for="sort">Sort</label>
+      <select id="sort">
+        <option value="status">status</option>
+        <option value="taxon">taxon</option>
+        <option value="found">seeds found</option>
+        <option value="gap">max gap</option>
+        <option value="dispersion">dispersion</option>
+      </select></div>
+    <label class="chk"><input type="checkbox" id="ctx" checked>context genes</label>
+    <label class="chk"><input type="checkbox" id="lab" checked>labels</label>
+    <label class="chk"><input type="checkbox" id="lnk" checked>connectors</label>
+    <label class="chk"><input type="checkbox" id="flip" checked>auto-flip reversed</label>
+    <label class="chk"><input type="checkbox" id="others" checked>other loci inline</label>
+    <div class="grp"><label for="disp">Dispersion</label><select id="disp"></select></div>
+    <div class="grp"><label for="align">Align</label>
+      <select id="align">
+        <option value="ref">reference column</option>
+        <option value="left">left edge</option>
+      </select></div>
+    <div class="grp"><label for="zoom">Zoom</label>
+      <input type="range" id="zoom" min="12" max="54" step="1" value="26"></div>
+    <button id="reset">Reset view</button>
+    <button id="dl">Export table</button>
+  </div>
+</header>
+<div id="stats"></div>
+<div id="scroller" tabindex="0"><canvas id="cv"></canvas><div id="spacer"></div></div>
+<div id="tip"></div>
+<div id="panel" hidden><button id="panelClose" title="close (esc)">&times;</button>
+  <h3 id="panelTitle"></h3><div id="panelBody"></div></div>
+<footer>
+  <span><kbd>drag</kbd> pan &nbsp; <kbd>shift</kbd>+wheel pan &nbsp; <kbd>click</kbd> select a gene + pin its family &nbsp; <kbd>esc</kbd> unpin</span>
+  <span>&#8725;&#8725; contig break &nbsp; &middot;&middot;&middot; distant locus, same contig &nbsp; dashed outline = seed outside the chosen region</span>
+  <span id="foot2"></span>
+</footer>
+<!--VIEWER_BODY_END-->
+
+<script id="synteny-data" type="application/json">__SYNTENY_DATA__</script>
+<script>
+"use strict";
+/* ------------------------------------------------------------------ data */
+/*VIEWER_JS_START*/
+const FF = '-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
+/* Filled by bootViewer(payload).  Keeping them mutable is what lets the local
+   app swap in a freshly computed dataset without reloading the page.        */
+let DATA = null, S = null, META = null, st = null;
+
+const ST = {
+  conserved:"#2e9e5b", conserved_reversed:"#3b7fd4", rearranged:"#e8813a",
+  partially_conserved:"#9b5cc4", contig_boundary:"#199aa6", different_contigs:"#d4483b",
+  not_syntenic:"#7b8492", missing:"#aab2bd"
+};
+const ORDER = ["conserved","conserved_reversed","rearranged","partially_conserved",
+               "contig_boundary","different_contigs","not_syntenic","missing"];
+const SRANK = Object.fromEntries(ORDER.map((s,i)=>[s,i]));
+
+/* second axis: where this genome's seed orthologs actually live */
+const DORDER = ["single_locus","dispersed_copies","split_locus",
+                "complementary_loci","duplicated_locus","none"];
+const DRANK = Object.fromEntries(DORDER.map((s,i)=>[s,i]));
+const DGLYPH = { single_locus:"", dispersed_copies:"+", split_locus:"\u21c4",
+                 complementary_loci:"\u222a", duplicated_locus:"\u29c9", none:"" };
+
+const BASE = ["#4c78a8","#f58518","#54a24b","#e45756","#72b7b2","#eeca3b",
+              "#b279a2","#ff9da6","#9d755d","#8c8c8c","#1f77b4","#2ca02c"];
+function seedColor(i){
+  const c = BASE[i % BASE.length], tier = Math.floor(i / BASE.length);
+  if(!tier) return c;
+  const n = parseInt(c.slice(1),16), f = tier===1?0.62:1.34;
+  const cl = v=>Math.max(0,Math.min(255,Math.round(v)));
+  return "#"+[cl((n>>16&255)*f),cl((n>>8&255)*f),cl((n&255)*f)]
+    .map(v=>v.toString(16).padStart(2,"0")).join("");
+}
+
+/* ------------------------------------------- cutoff-dependent classifier
+   Mirrors synowl.synteny.classify() and rank_key() exactly.            */
+function classify(c, nExp, cut){
+  if(!c.occ.length) return "missing";
+  if(c.mx > cut) return "not_syntenic";
+  if(c.ooo > 0) return "rearranged";
+  if(nFound(c) >= nExp) return c.ori ? "conserved_reversed" : "conserved";
+  if(c.elsew.length) return "different_contigs";
+  if(c.ts || c.te) return "contig_boundary";
+  return "partially_conserved";
+}
+/* Mirrors synowl.synteny.dispersion() exactly. */
+function dispersionOf(row){
+  const best = row.best;
+  if(!best || !best.occ.length) return "none";
+  if(!best.gh || !best.gh.length) return "single_locus";
+  const bs = new Set(best.occ.map(o=>o[0]));
+  const others = row.cands.filter(c => c !== best && nFound(c) >= 2);
+  const J = META.duplicate_locus_jaccard || 0.5;
+  for(const o of others){
+    const os = new Set(o.occ.map(x=>x[0]));
+    let inter = 0; for(const x of os) if(bs.has(x)) inter++;
+    const uni = bs.size + os.size - inter;
+    if(uni && inter/uni >= J) return "duplicated_locus";
+  }
+  for(const o of others){
+    const os = new Set(o.occ.map(x=>x[0]));
+    let inter = 0; for(const x of os) if(bs.has(x)) inter++;
+    if(!inter) return "complementary_loci";
+  }
+  for(const g of best.gh) if(!bs.has(g[0])) return "split_locus";
+  return "dispersed_copies";
+}
+function nFound(c){
+  if(c._nf === undefined){ const s=new Set(); for(const o of c.occ) s.add(o[0]); c._nf=s.size; }
+  return c._nf;
+}
+function rankKey(c, cut){
+  return [-nFound(c), c.ooo>0?1:0, c.mx<=cut?0:1, c.mx, c.ti, c.dup,
+          -(c.ms !== undefined ? c.ms : 0),
+          S[c.c], c.occ.length?c.occ[0][1]:0];
+}
+function cmpKey(a,b){
+  for(let i=0;i<a.length;i++){ if(a[i]<b[i]) return -1; if(a[i]>b[i]) return 1; }
+  return 0;
+}
+
+/* ------------------------------------------------------------------ state */
+function freshState(){
+  return {
+    region: 0, cutoff: META.default_cutoff, q: "", sort: "status",
+    ctx: true, lab: true, lnk: true, flip: true, align: "ref", pitch: 26,
+    others: true, dispFilter: "", selected: null,
+    panX: 0, hover: null, pinnedSeed: null, off: new Set(),
+    rows: [], view: []
+  };
+}
+const ROWH = 30, BOXH = 17, REFH = 90, GUTTER = 300, PADL = 14;
+const SEG_GAP = 8;   // blank space before a contig-break marker
+
+function region(){ return DATA.regions[st.region]; }
+
+/* Attach the best candidate at the current cutoff to every row. */
+function recompute(){
+  const R = region(), nExp = R.seeds.length;
+  for(const row of R.rows){
+    if(!row.cands.length){ row.best=null; row.status="missing"; row.disp="none"; continue; }
+    let best=null, bk=null;
+    for(const c of row.cands){
+      const k = rankKey(c, st.cutoff);
+      if(!bk || cmpKey(k,bk)<0){ bk=k; best=c; }
+    }
+    row.best = best;
+    row.status = classify(best, nExp, st.cutoff);
+    row.disp = dispersionOf(row);
+    row.nf = nFound(best);
+  }
+  st.hasGhosts = R.rows.some(r => r.best && r.best.gh && r.best.gh.length);
+  st.rows = R.rows;
+  refilter();
+}
+
+function refilter(){
+  const q = st.q.trim().toLowerCase();
+  const out = [];
+  for(let i=0;i<st.rows.length;i++){
+    const r = st.rows[i];
+    if(st.off.has(r.status)) continue;
+    if(st.dispFilter && r.disp !== st.dispFilter) continue;
+    if(q && !(r.tax.toLowerCase().includes(q) || (r.asm||"").toLowerCase().includes(q)
+             || (r.gid||"").toLowerCase().includes(q))) continue;
+    out.push(i);
+  }
+  const key = {
+    status: i=>[SRANK[st.rows[i].status], -(st.rows[i].nf||0), st.rows[i].tax, st.rows[i].asm||""],
+    taxon:  i=>[st.rows[i].tax, st.rows[i].asm||""],
+    found:  i=>[-(st.rows[i].nf||0), SRANK[st.rows[i].status], st.rows[i].tax],
+    gap:    i=>[st.rows[i].best?st.rows[i].best.mx:1e9, st.rows[i].tax],
+    dispersion: i=>[DRANK[st.rows[i].disp], SRANK[st.rows[i].status], st.rows[i].tax]
+  }[st.sort];
+  out.sort((a,b)=>cmpKey(key(a),key(b)));
+  st.view = out;
+  layout(); drawStats(); drawDispersionOptions();
+}
+
+/* ----------------------------------------------------------------- layout */
+const scroller = document.getElementById("scroller");
+const spacer = document.getElementById("spacer");
+const cv = document.getElementById("cv");
+const ctx2d = cv.getContext("2d");
+let W=0, H=0, DPR=1;
+
+function layout(){
+  DPR = window.devicePixelRatio || 1;
+  W = scroller.clientWidth; H = scroller.clientHeight;
+  cv.width = Math.round(W*DPR); cv.height = Math.round(H*DPR);
+  cv.style.width = W+"px"; cv.style.height = H+"px";
+  ctx2d.setTransform(DPR,0,0,DPR,0,0);
+  const contentH = st.view.length*ROWH + 12;
+  const maxScroll = Math.max(0, contentH - (H - REFH));
+  spacer.style.height = (H + maxScroll) + "px";
+  cv.style.marginBottom = (-H)+"px";
+  draw();
+}
+
+/* Reference geometry, and the x of the column belonging to one seed rank. */
+function refGeom(){
+  const R = region(), g = R.reference.genes;
+  if(!g || !g.length) return { x: i => GUTTER + PADL + st.panX + i*st.pitch, genes:null };
+  const left = Math.min.apply(null, g.map(e=>e[1]));
+  return { x: idx => GUTTER + PADL + st.panX + (idx-left)*st.pitch, genes:g };
+}
+/* The reference caption says where the seed order came from: silently
+   re-ordering someone's seed list would be the worst kind of helpful. */
+function refSubtitle(){
+  const R = region();
+  return R.seeds.length + " seeds · " + st.view.length + " genomes";
+}
+/* Silently re-ordering someone's seed list would be the worst kind of helpful,
+   so the reference band says whose order is on screen. */
+function refOrigin(){
+  const R = region();
+  if(!R.reference || !R.reference.anchored) return "";
+  return "seed order from the reference" + (R.reference.reversed ? " (reversed)" : "");
+}
+
+function refColX(rank){
+  const R = region(), g = R.reference.genes, rg = refGeom();
+  if(g && g.length){
+    for(const e of g) if(e[0] === rank) return rg.x(e[1]);
+  }
+  return GUTTER + PADL + st.panX + rank*st.pitch;
+}
+
+/* Geometry of one row.
+   align = "ref"  : the earliest expected seed present in the row is drawn in
+                    that seed's own reference column, so vertical correspondence
+                    is literal even when a row starts at seed 4 rather than 1.
+   align = "left" : every row starts flush at the left edge of the track.      */
+function rowGeom(cand){
+  if(!cand || !cand.occ.length) return null;
+  const left = cand.occ[0][1], right = cand.occ[cand.occ.length-1][1];
+  const flip = st.flip && cand.ori === 1;
+  let anchorRank = cand.occ[0][0], anchorIdx = cand.occ[0][1];
+  for(const o of cand.occ) if(o[0] < anchorRank){ anchorRank = o[0]; anchorIdx = o[1]; }
+  const origin = st.align === "ref" ? refColX(anchorRank)
+                                    : GUTTER + PADL + st.panX +
+                                      (flip ? (right - anchorIdx) : (anchorIdx - left)) * st.pitch;
+  return { left, right, flip, anchorRank,
+           x: idx => origin + (flip ? (anchorIdx - idx) : (idx - anchorIdx)) * st.pitch };
+}
+
+/* ------------------------------------------------------------------ draw */
+function css(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }
+
+function geneBox(x, y, w, h, strand, fill, stroke, alpha, label){
+  const tip = Math.min(6, w*0.34);
+  ctx2d.globalAlpha = alpha;
+  ctx2d.beginPath();
+  if(strand === 2){                      // '-' : arrow points left
+    ctx2d.moveTo(x+w, y); ctx2d.lineTo(x+tip, y); ctx2d.lineTo(x, y+h/2);
+    ctx2d.lineTo(x+tip, y+h); ctx2d.lineTo(x+w, y+h);
+  } else if(strand === 1){                // '+' : arrow points right
+    ctx2d.moveTo(x, y); ctx2d.lineTo(x+w-tip, y); ctx2d.lineTo(x+w, y+h/2);
+    ctx2d.lineTo(x+w-tip, y+h); ctx2d.lineTo(x, y+h);
+  } else {
+    ctx2d.rect(x, y, w, h);
+  }
+  ctx2d.closePath();
+  ctx2d.fillStyle = fill; ctx2d.fill();
+  if(stroke){ ctx2d.lineWidth = 1.6; ctx2d.strokeStyle = stroke; ctx2d.stroke(); }
+  if(label && w >= 20){
+    ctx2d.fillStyle = "#ffffff"; ctx2d.font = "600 9.5px ui-monospace,SFMono-Regular,Menlo,monospace";
+    ctx2d.textAlign = "center"; ctx2d.textBaseline = "middle";
+    const t = label.length > Math.floor(w/6) ? label.slice(0, Math.max(1,Math.floor(w/6))) : label;
+    ctx2d.fillText(t, x+w/2, y+h/2+0.5);
+  }
+  ctx2d.globalAlpha = 1;
+}
+
+let hitmap = [];   // {x0,x1,y0,y1,row,seed,gene}
+
+/* ------------------------------------------------------------- selection
+   Clicking a gene selects that one gene (info panel with external links) and,
+   for a seed ortholog, pins its family exactly as before.  Context genes are
+   selectable but never pin a family.                                       */
+function geneKey(cand, e){ return (cand ? cand.c : -1) + ":" + e[1] + ":" + e[0]; }
+function isSelected(ri, cand, e){
+  const sel = st.selected;
+  return !!sel && sel.row === ri && sel.key === geneKey(cand, e);
+}
+function clearSelection(){
+  st.selected = null; st.pinnedSeed = null;
+  document.getElementById("panel").hidden = true;
+}
+
+/* ---------------------------------------------------------------- segments
+   A genome's seed orthologs may sit in more than one locus.  The chosen region
+   is drawn first, then every other locus follows in the SAME track, separated
+   by an explicit break: a double slash for another contig, a dashed dash for a
+   distant locus on the same contig.  Nothing is ever concatenated silently --
+   the break is the point.                                                  */
+function segmentsOf(row){
+  const best = row.best;
+  if(!best) return [];
+  if(!st.others || row.cands.length < 2) return [best];
+  const rest = row.cands.filter(c => c !== best);
+  rest.sort((a,b)=>{
+    const sa = a.c === best.c ? 0 : 1, sb = b.c === best.c ? 0 : 1;
+    if(sa !== sb) return sa - sb;
+    if(a.c !== b.c) return S[a.c] < S[b.c] ? -1 : 1;
+    return (a.occ.length?a.occ[0][1]:0) - (b.occ.length?b.occ[0][1]:0);
+  });
+  return [best].concat(rest);
+}
+
+function segItems(cand){
+  return (cand.g && cand.g.length) ? cand.g
+       : cand.occ.map(o => [o[0], o[1], 0, 0, 0, -1, -1]);
+}
+
+function segGeom(cand, originX){
+  const items = segItems(cand);
+  let lo = items[0][1], hi = items[0][1];
+  for(const e of items){ if(e[1]<lo) lo=e[1]; if(e[1]>hi) hi=e[1]; }
+  const flip = st.flip && cand.ori === 1;
+  return { x: i => originX + (flip ? (hi - i) : (i - lo)) * st.pitch };
+}
+
+function drawSegment(cand, xOf, boxY, ri, primary, hiSeed, C){
+  const gw = Math.max(8, st.pitch - 4);
+  const map = {};
+  let lo = Infinity, hi = -Infinity;
+  for(const e of segItems(cand)){
+    const si = e[0], isSeed = si >= 0;
+    if(!isSeed && !st.ctx) continue;
+    const x = xOf(e[1]);
+    if(x < lo) lo = x;
+    if(x + gw > hi) hi = x + gw;
+    if(x > W || x < GUTTER - st.pitch) continue;
+    let a = hiSeed === null ? 1 : (isSeed && si === hiSeed ? 1 : C.dim);
+    if(!primary) a *= 0.85;
+    if(isSeed && primary) map[si] = x + gw/2;
+    geneBox(x, boxY, gw, BOXH, e[2],
+            isSeed ? seedColor(si) : C.ctxC,
+            (isSeed && si === hiSeed) ? C.inkC : null, a,
+            st.lab && isSeed ? C.labels[si] : "");
+    if(isSelected(ri, cand, e)){
+      ctx2d.strokeStyle = C.accC; ctx2d.lineWidth = 2; ctx2d.globalAlpha = 1;
+      ctx2d.strokeRect(x-2.5, boxY-2.5, gw+5, BOXH+5);
+    }
+    if(!primary && isSeed){          // outlined: a seed ortholog outside the region
+      ctx2d.globalAlpha = a; ctx2d.setLineDash([2.5,2]);
+      ctx2d.strokeStyle = C.inkC; ctx2d.lineWidth = 1;
+      ctx2d.strokeRect(x+0.5, boxY+0.5, gw-1, BOXH-1);
+      ctx2d.setLineDash([]); ctx2d.globalAlpha = 1;
+    }
+    hitmap.push({x0:x, x1:x+gw, y0:boxY, y1:boxY+BOXH, row:ri, seed:si,
+                 gene:e, cand:cand, secondary: !primary});
+  }
+  if(lo === Infinity){ lo = hi = 0; }
+  return {lo, hi, map};
+}
+
+function breakLabel(prev, cand){
+  if(prev.c !== cand.c) return {same:false, text: clip(S[cand.c], 120)};
+  const a = prev.occ.length ? prev.occ[prev.occ.length-1][1] : 0;
+  const b = cand.occ.length ? cand.occ[0][1] : 0;
+  return {same:true, text: Math.abs(b - a) - 1 + " genes away"};
+}
+
+function breakWidth(info){
+  ctx2d.font = "9px "+FF;
+  return SEG_GAP + (info.same ? 16 : 20) + ctx2d.measureText(info.text).width + 10;
+}
+
+function drawBreak(x, y, info, C){
+  const colour = info.same ? C.mutC : ST.different_contigs;
+  const y0 = y + 6, y1 = y + ROWH - 6, mid = (y0+y1)/2;
+  ctx2d.strokeStyle = colour; ctx2d.lineWidth = 1.6; ctx2d.globalAlpha = .9;
+  ctx2d.beginPath();
+  if(info.same){
+    ctx2d.setLineDash([2,3]);
+    ctx2d.moveTo(x+SEG_GAP, mid); ctx2d.lineTo(x+SEG_GAP+12, mid);
+  } else {
+    ctx2d.moveTo(x+SEG_GAP+2, y1); ctx2d.lineTo(x+SEG_GAP+8, y0);
+    ctx2d.moveTo(x+SEG_GAP+8, y1); ctx2d.lineTo(x+SEG_GAP+14, y0);
+  }
+  ctx2d.stroke(); ctx2d.setLineDash([]); ctx2d.globalAlpha = 1;
+  ctx2d.fillStyle = colour; ctx2d.font = "9px "+FF;
+  ctx2d.textAlign = "left"; ctx2d.textBaseline = "middle";
+  ctx2d.fillText(info.text, x + SEG_GAP + (info.same ? 16 : 20), mid);
+}
+
+function draw(){
+  const R = region(), seeds = R.seeds, labels = R.labels || R.seeds;
+  const inkC = css("--ink"), mutC = css("--muted"), lineC = css("--line"),
+        ctxC = css("--ctx"), panelC = css("--panel"), bgC = css("--bg"), dim = parseFloat(css("--dim"));
+  ctx2d.clearRect(0,0,W,H);
+  hitmap = [];
+
+  const hiSeed = st.pinnedSeed !== null ? st.pinnedSeed
+               : (st.hover && st.hover.seed >= 0 ? st.hover.seed : null);
+  const accC = css("--accent");
+  const C = {inkC, mutC, ctxC, dim, labels, accC};
+  const gw = Math.max(8, st.pitch - 4);
+
+  /* ---- reference band -------------------------------------------------- */
+  ctx2d.fillStyle = panelC; ctx2d.fillRect(0,0,W,REFH);
+  ctx2d.strokeStyle = lineC; ctx2d.lineWidth = 1;
+  ctx2d.beginPath(); ctx2d.moveTo(0,REFH-0.5); ctx2d.lineTo(W,REFH-0.5); ctx2d.stroke();
+  ctx2d.fillStyle = inkC; ctx2d.font = "600 12px "+FF;
+  ctx2d.textAlign = "left"; ctx2d.textBaseline = "middle";
+  ctx2d.fillText("Reference", 12, 20);
+  ctx2d.fillStyle = mutC; ctx2d.font = "11px "+FF;
+  ctx2d.fillText((R.reference.genome_id||"reference") + (S[R.reference.contig] ? " · "+S[R.reference.contig] : ""), 12, 36);
+  ctx2d.fillText(clip(refSubtitle(), GUTTER-24), 12, 52);
+  ctx2d.fillText(clip(refOrigin(), GUTTER-24), 12, 68);
+
+  const rg = refGeom();
+  const refY = Math.round((REFH - (BOXH+3))/2), refX = {};
+  ctx2d.save(); ctx2d.beginPath(); ctx2d.rect(GUTTER,0,W-GUTTER,REFH); ctx2d.clip();
+  if(rg.genes){
+    for(const e of rg.genes){
+      const si = e[0], isSeed = si >= 0;
+      if(!isSeed && !st.ctx) continue;         // reference context genes obey the same toggle
+      const x = rg.x(e[1]);
+      if(x > W || x < GUTTER-st.pitch) continue;
+      if(isSeed) refX[si] = x + gw/2;
+      const a = hiSeed===null ? 1 : (isSeed && hiSeed===si ? 1 : dim);
+      geneBox(x, refY, gw, BOXH+3, e[2], isSeed ? seedColor(si) : ctxC,
+              (isSeed && hiSeed===si) ? inkC : null, a,
+              (st.lab && isSeed) ? labels[si] : "");
+      if(isSelected(-1, null, e)){
+        ctx2d.strokeStyle = accC; ctx2d.lineWidth = 2;
+        ctx2d.strokeRect(x-2.5, refY-2.5, gw+5, BOXH+8);
+      }
+      hitmap.push({x0:x,x1:x+gw,y0:refY,y1:refY+BOXH+3,row:-1,seed:si,gene:e,cand:null});
+    }
+  } else {
+    seeds.forEach((s,i)=>{
+      const x = rg.x(i);
+      if(x > W || x < GUTTER-st.pitch) return;
+      refX[i] = x + gw/2;
+      const a = hiSeed===null ? 1 : (hiSeed===i ? 1 : dim);
+      const synth = [i, i, 0, 0, 0, -1, -1];
+      geneBox(x, refY, gw, BOXH+3, 0, seedColor(i), hiSeed===i?inkC:null, a, st.lab ? labels[i] : "");
+      if(isSelected(-1, null, synth)){
+        ctx2d.strokeStyle = accC; ctx2d.lineWidth = 2;
+        ctx2d.strokeRect(x-2.5, refY-2.5, gw+5, BOXH+8);
+      }
+      hitmap.push({x0:x,x1:x+gw,y0:refY,y1:refY+BOXH+3,row:-1,seed:i,gene:synth,cand:null});
+    });
+  }
+  ctx2d.restore();
+
+  /* ---- taxa rows ------------------------------------------------------- */
+  const top = scroller.scrollTop;
+  const first = Math.max(0, Math.floor(top/ROWH) - 1);
+  const last = Math.min(st.view.length-1, Math.ceil((top + H - REFH)/ROWH) + 1);
+
+  ctx2d.save(); ctx2d.beginPath(); ctx2d.rect(0,REFH,W,H-REFH); ctx2d.clip();
+
+  const cols = [];  // per drawn row: {y, map:{seed->x}}
+  for(let i=first;i<=last;i++){
+    const ri = st.view[i]; if(ri === undefined) continue;
+    const row = st.rows[ri];
+    const y = REFH + i*ROWH - top;
+    if(y > H || y+ROWH < REFH) continue;
+
+    if(i % 2) { ctx2d.fillStyle = panelC; ctx2d.globalAlpha=.5; ctx2d.fillRect(0,y,W,ROWH); ctx2d.globalAlpha=1; }
+
+    // gutter: status chip + label
+    ctx2d.fillStyle = ST[row.status] || "#888";
+    ctx2d.fillRect(8, y+ROWH/2-5, 4, 10);
+    ctx2d.fillStyle = inkC; ctx2d.font = "11.5px "+FF;
+    ctx2d.textAlign = "left"; ctx2d.textBaseline = "middle";
+    const lbl = row.asm ? row.tax + " · " + row.asm : row.tax;
+    ctx2d.fillText(clip(lbl, GUTTER-108), 18, y+ROWH/2);
+    ctx2d.fillStyle = ST[row.status] || mutC; ctx2d.font = "10px "+FF;
+    ctx2d.textAlign = "right";
+    ctx2d.fillText(row.status + (DGLYPH[row.disp] ? " " + DGLYPH[row.disp] : ""),
+                   GUTTER-10, y+ROWH/2);
+    ctx2d.textAlign = "left";
+
+    const segs = segmentsOf(row);
+    const map = {};
+    const boxY = y + (ROWH-BOXH)/2;
+    if(segs.length){
+      const g0 = rowGeom(segs[0]);
+      const r0 = drawSegment(segs[0], g0.x, boxY, ri, true, hiSeed, C);
+      Object.assign(map, r0.map);
+      if(segs[0].ts || segs[0].te) drawEdgeMarks(g0, segs[0], y);
+      let cursor = r0.hi;
+      for(let k=1;k<segs.length;k++){
+        const info = breakLabel(segs[k-1], segs[k]);
+        const bw = breakWidth(info);
+        if(cursor < W){ drawBreak(cursor, y, info, C); }
+        const r = drawSegment(segs[k], segGeom(segs[k], cursor + bw).x,
+                              boxY, ri, false, hiSeed, C);
+        cursor = r.hi;
+        if(cursor > W + st.pitch) break;   // nothing further can be visible
+      }
+    } else {
+      ctx2d.fillStyle = mutC; ctx2d.font="11px "+FF;
+      ctx2d.fillText("no ortholog located", GUTTER+PADL, y+ROWH/2);
+    }
+    cols.push({y, map, boxY: y + (ROWH-BOXH)/2});
+  }
+
+  ctx2d.restore();
+
+  /* ---- connectors: reference -> first row -> ... -----------------------
+     One line from the reference to every one of several thousand rows is
+     unreadable, so connectors chain down between vertically adjacent rows.
+     Hovering a seed lights its whole chain.                                */
+  if(st.lnk){
+    ctx2d.save(); ctx2d.beginPath(); ctx2d.rect(GUTTER,0,W-GUTTER,H); ctx2d.clip();
+    const chain = [{y: refY, boxY: refY, map: refX, h: BOXH+3}].concat(
+      cols.filter(c=>c.boxY >= REFH-1)
+          .map(c=>({y:c.y, boxY:c.boxY, map:c.map, h:BOXH})));
+    for(let i=0;i<chain.length-1;i++){
+      const a = chain[i], b = chain[i+1];
+      for(const k in a.map){
+        if(!(k in b.map)) continue;
+        const si = +k, on = hiSeed===null || si===hiSeed;
+        ctx2d.globalAlpha = on ? (hiSeed===si ? .95 : .24) : dim*0.5;
+        ctx2d.strokeStyle = seedColor(si);
+        ctx2d.lineWidth = hiSeed===si ? 2 : 1;
+        const y0 = a.boxY + a.h, y1 = b.boxY;
+        if(y1 < REFH-2 || y0 > H) continue;
+        ctx2d.beginPath();
+        ctx2d.moveTo(a.map[k], y0);
+        ctx2d.bezierCurveTo(a.map[k], y0+(y1-y0)*0.45, b.map[k], y0+(y1-y0)*0.55, b.map[k], y1);
+        ctx2d.stroke();
+      }
+    }
+    ctx2d.globalAlpha = 1;
+    ctx2d.restore();
+  }
+
+  // gutter mask so genes never bleed into the labels
+  ctx2d.fillStyle = bgC; ctx2d.fillRect(0,REFH,GUTTER-1,H-REFH);
+  ctx2d.fillStyle = panelC; ctx2d.fillRect(0,0,GUTTER-1,REFH);
+  redrawGutter(first,last,top,inkC,mutC,panelC);
+  ctx2d.strokeStyle = lineC; ctx2d.beginPath();
+  ctx2d.moveTo(GUTTER-0.5,0); ctx2d.lineTo(GUTTER-0.5,H); ctx2d.stroke();
+  ctx2d.fillStyle = inkC; ctx2d.font="600 12px "+FF; ctx2d.textAlign="left";
+  ctx2d.fillText("Reference", 12, 20);
+  ctx2d.fillStyle = mutC; ctx2d.font="11px "+FF;
+  ctx2d.fillText(clip((R.reference.genome_id||"reference") +
+      (S[R.reference.contig] ? " · "+S[R.reference.contig] : ""), GUTTER-24), 12, 36);
+  ctx2d.fillText(clip(refSubtitle(), GUTTER-24), 12, 52);
+  ctx2d.fillText(clip(refOrigin(), GUTTER-24), 12, 68);
+}
+
+function redrawGutter(first,last,top,inkC,mutC,panelC){
+  const R = region();
+  for(let i=first;i<=last;i++){
+    const ri = st.view[i]; if(ri===undefined) continue;
+    const row = st.rows[ri], y = REFH + i*ROWH - top;
+    if(y > H || y+ROWH < REFH) continue;
+    if(i % 2){ ctx2d.fillStyle = panelC; ctx2d.globalAlpha=.5; ctx2d.fillRect(0,y,GUTTER-1,ROWH); ctx2d.globalAlpha=1; }
+    ctx2d.fillStyle = ST[row.status] || "#888";
+    ctx2d.fillRect(8, y+ROWH/2-5, 4, 10);
+    ctx2d.fillStyle = inkC; ctx2d.font = "11.5px "+FF;
+    ctx2d.textAlign="left"; ctx2d.textBaseline="middle";
+    ctx2d.fillText(clip(row.asm ? row.tax+" · "+row.asm : row.tax, GUTTER-112), 18, y+ROWH/2);
+    ctx2d.fillStyle = ST[row.status] || mutC; ctx2d.font="10px "+FF; ctx2d.textAlign="right";
+    ctx2d.fillText(row.status + (DGLYPH[row.disp] ? " " + DGLYPH[row.disp] : ""),
+                   GUTTER-10, y+ROWH/2);
+    ctx2d.textAlign="left";
+  }
+}
+
+function drawEdgeMarks(g, cand, y){
+  ctx2d.save();
+  ctx2d.strokeStyle = ST.contig_boundary; ctx2d.lineWidth = 2; ctx2d.globalAlpha = .8;
+  const gw = Math.max(8, st.pitch-4);
+  if(cand.ts){ const x = g.x(cand.occ[0][1]) - 5;
+    ctx2d.beginPath(); ctx2d.moveTo(x,y+4); ctx2d.lineTo(x,y+ROWH-4); ctx2d.stroke(); }
+  if(cand.te){ const x = g.x(cand.occ[cand.occ.length-1][1]) + gw + 5;
+    ctx2d.beginPath(); ctx2d.moveTo(x,y+4); ctx2d.lineTo(x,y+ROWH-4); ctx2d.stroke(); }
+  ctx2d.restore();
+}
+
+function clip(text, px){
+  const max = Math.max(3, Math.floor(px/6.2));
+  return text.length > max ? text.slice(0,max-1)+"…" : text;
+}
+
+/* ------------------------------------------------------------------ stats */
+function drawStats(){
+  const counts = {}; for(const s of ORDER) counts[s]=0;
+  for(const r of st.rows) counts[r.status] = (counts[r.status]||0)+1;
+  const el = document.getElementById("stats");
+  el.innerHTML = "";
+  for(const s of ORDER){
+    const p = document.createElement("span");
+    p.className = "pill" + (st.off.has(s) ? " off" : "");
+    p.innerHTML = '<span class="sw" style="background:'+ST[s]+'"></span>'+s+' <b>'+counts[s]+'</b>';
+    p.onclick = ()=>{ st.off.has(s) ? st.off.delete(s) : st.off.add(s); refilter(); };
+    el.appendChild(p);
+  }
+  document.getElementById("foot2").textContent =
+    st.view.length + " / " + st.rows.length + " genomes · cutoff " + st.cutoff +
+    " · candidates clustered at gap ≤ " + META.max_candidate_gap +
+    (st.hasGhosts ? " · " + st.rows.filter(r=>r.disp!=="single_locus"&&r.disp!=="none").length
+                    + " genomes with more than one locus" : "");
+}
+
+function drawDispersionOptions(){
+  const counts = {};
+  for(const r of st.rows) counts[r.disp] = (counts[r.disp]||0)+1;
+  const sel = document.getElementById("disp");
+  const current = st.dispFilter;
+  sel.innerHTML = "";
+  const all = document.createElement("option");
+  all.value = ""; all.textContent = "all (" + st.rows.length + ")";
+  sel.appendChild(all);
+  for(const d of DORDER){
+    if(!counts[d]) continue;
+    const o = document.createElement("option");
+    o.value = d; o.textContent = d + " (" + counts[d] + ")";
+    sel.appendChild(o);
+  }
+  sel.value = counts[current] ? current : "";
+  if(sel.value !== current) st.dispFilter = sel.value;
+}
+
+/* --------------------------------------------------------------- tooltips */
+const tip = document.getElementById("tip");
+function showTip(hit, ev){
+  const R = region();
+  const row = hit.row >= 0 ? st.rows[hit.row] : null;
+  const e = hit.gene;
+  let html = "";
+  if(hit.row < 0){
+    html = hit.seed >= 0 ? "<h4>Reference seed "+esc(R.seeds[hit.seed])+"</h4>"
+                         : "<h4>Reference context gene</h4>";
+    if(e) html += kv("Gene", S[e[5]]) + kv("Contig", S[R.reference.contig]) +
+                  kv("Start", e[3]) + kv("End", e[4]) + kv("Strand", strandOf(e[2])) +
+                  (S[e[6]] ? kv("Product", S[e[6]]) : "");
+  } else if(hit.secondary){
+    const e = hit.gene;
+    const isSeed = hit.seed >= 0;
+    html = "<h4>" + (isSeed ? esc(R.seeds[hit.seed])+" \u2192 " : "") +
+           esc(e && e[5] >= 0 ? S[e[5]] : "?") + "  (other locus)</h4>" +
+      kv("Taxon", row.tax) + (row.asm ? kv("Assembly", row.asm) : "") +
+      kv("Contig", S[hit.cand.c]) +
+      (e && e[3] ? kv("Start", e[3]) + kv("End", e[4]) : "") +
+      (e ? kv("Strand", strandOf(e[2])) : "") +
+      (e && e[6] >= 0 && S[e[6]] ? kv("Product", S[e[6]]) : "") +
+      kv("This locus", nFound(hit.cand) + "/" + R.seeds.length + " seeds · max gap " +
+                      hit.cand.mx + (hit.cand.ori ? " · reverse order" : "")) +
+      kv("Dispersion", row.disp) +
+      '<div style="margin-top:5px;color:var(--muted)">outside the chosen region' +
+      (hit.cand.c !== row.best.c ? " \u2014 different contig" : " \u2014 same contig, distant") +
+      '</div>';
+  } else if(hit.ghost){
+    const e = hit.ghost;
+    html = "<h4>"+esc(R.seeds[hit.seed])+" \u2192 "+esc(S[e[6]])+"  (copy elsewhere)</h4>" +
+      kv("Taxon", row.tax) + (row.asm ? kv("Assembly", row.asm) : "") +
+      kv("Contig", S[e[1]]) + kv("Start", e[4]) + kv("End", e[5]) +
+      kv("Strand", strandOf(e[3])) +
+      kv("Dispersion", row.disp) +
+      (e[7] ? '<div style="margin-top:5px;color:#d4483b">likely paralog &mdash; scores below the copy inside the region</div>'
+            : '<div style="margin-top:5px;color:var(--muted)">outside the chosen region (region contig: '+esc(S[hit.cand.c])+')</div>');
+  } else if(hit.seed >= 0){
+    html = "<h4>"+esc(R.seeds[hit.seed])+" → "+esc(e ? S[e[5]] : "?")+"</h4>" +
+      kv("Taxon", row.tax) + (row.asm ? kv("Assembly", row.asm) : "") +
+      kv("Contig", S[hit.cand.c]) +
+      (e ? kv("Start", e[3]) + kv("End", e[4]) + kv("Strand", strandOf(e[2])) : "") +
+      (e && S[e[6]] ? kv("Product", S[e[6]]) : "") +
+      kv("Region", row.status + " · max gap " + hit.cand.mx +
+         " · " + nFound(hit.cand) + "/" + R.seeds.length + " seeds" +
+         (hit.cand.ori ? " · reverse order" : "")) +
+      kv("Dispersion", row.disp +
+         (hit.cand.gh && hit.cand.gh.length ? " · " + hit.cand.gh.length + " copies elsewhere" : "")) +
+      (hit.cand.ms !== undefined ? kv("Mean score", hit.cand.ms) : "");
+  } else {
+    html = "<h4>Context gene "+esc(S[e[5]])+"</h4>" +
+      kv("Taxon", row.tax) + (row.asm ? kv("Assembly", row.asm) : "") +
+      kv("Contig", S[hit.cand.c]) + kv("Start", e[3]) + kv("End", e[4]) +
+      kv("Strand", strandOf(e[2])) + (S[e[6]] ? kv("Product", S[e[6]]) : "");
+  }
+  tip.innerHTML = html;
+  tip.style.display = "block";
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(window.innerWidth - r.width - 8, ev.clientX + 14) + "px";
+  tip.style.top  = Math.min(window.innerHeight - r.height - 8, ev.clientY + 16) + "px";
+}
+function kv(k,v){ return '<div><span class="k">'+k+'</span>'+esc(String(v))+"</div>"; }
+function esc(s){ return s.replace(/[&<>]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); }
+function strandOf(c){ return c===1?"+":c===2?"−":"."; }
+
+/* ------------------------------------------------------------ info panel */
+function extUrl(kind, id){
+  const t = ((META && META.links) || {})[kind];
+  if(!t || !id) return null;
+  return t.replace("{id}", encodeURIComponent(id));
+}
+function linked(kind, id, text){
+  const url = extUrl(kind, id);
+  const label = esc(text || id || "");
+  return url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + label + "</a>" : label;
+}
+/* "ncbi562" -> "562"; anything without a trailing number gets no taxon link */
+function taxonNumber(t){ const m = /(\d+)\s*$/.exec(t || ""); return m ? m[1] : null; }
+function prow(key, valueHtml){
+  return valueHtml ? '<div class="r"><span>'+key+'</span><div>'+valueHtml+'</div></div>' : "";
+}
+
+function showPanel(sel){
+  const R = region(), labels = R.labels || R.seeds;
+  const e = sel.gene, isRef = sel.row < 0;
+  const row = isRef ? null : st.rows[sel.row];
+  const isSeed = sel.seed >= 0;
+  const geneId = (e && e[5] >= 0) ? S[e[5]] : null;
+  const contig = isRef ? S[R.reference.contig] : S[sel.cand.c];
+  const taxon = isRef ? (R.reference.genome_id || "reference") : row.tax;
+  const assembly = isRef ? (R.reference.assembly || "") : (row.asm || "");
+  const product = (e && e[6] >= 0) ? S[e[6]] : "";
+
+  document.getElementById("panelTitle").innerHTML =
+    (isSeed ? '<span style="color:'+seedColor(sel.seed)+'">\u25a0</span> ' + esc(R.seeds[sel.seed]) +
+              (labels[sel.seed] !== R.seeds[sel.seed] ? " (" + esc(labels[sel.seed]) + ")" : "")
+            : "Context gene") +
+    (geneId && geneId !== R.seeds[sel.seed] ? ' <span style="color:var(--muted)">\u2192</span> ' + esc(geneId) : "");
+
+  let html = "";
+  if(geneId){
+    html += prow("Gene", linked("protein", geneId) +
+                 (extUrl("search", geneId) ? ' <a href="'+esc(extUrl("search", geneId))+
+                  '" target="_blank" rel="noopener" style="color:var(--muted)">search</a>' : ""));
+  }
+  html += prow("Taxon", linked("taxon", taxonNumber(taxon), taxon));
+  html += prow("Assembly", linked("assembly", assembly, assembly));
+  html += prow("Contig", linked("contig", contig, contig));
+  if(e && (e[3] || e[4])){
+    html += prow("Position", esc(e[3].toLocaleString()) + "\u2013" + esc(e[4].toLocaleString()) +
+                             "  (" + strandOf(e[2]) + ")");
+  }
+  html += prow("Product", esc(product));
+
+  if(!isRef){
+    const c = sel.cand;
+    html += '<div class="sub">' +
+      prow("Locus", esc(nFound(c) + "/" + R.seeds.length + " seeds \u00b7 max gap " + c.mx +
+                        " \u00b7 " + (c.ori ? "reverse" : "forward") + " order")) +
+      prow("Region", esc(row.status)) +
+      prow("Dispersion", esc(row.disp)) +
+      (c.ms !== undefined ? prow("Mean score", esc(String(c.ms))) : "") +
+      (sel.secondary ? prow("", '<em>outside the chosen region' +
+          (c.c !== row.best.c ? " \u2014 different contig" : " \u2014 same contig, distant") + "</em>") : "") +
+      "</div>";
+  }
+  const panel = document.getElementById("panel");
+  document.getElementById("panelBody").innerHTML = html;
+  panel.hidden = false;
+}
+document.getElementById("panelClose").onclick = ()=>{ clearSelection(); draw(); };
+
+/* ----------------------------------------------------------- interaction */
+let dragging=false, dragX=0, dragged=false;
+function hitAt(x,y){
+  for(let i=hitmap.length-1;i>=0;i--){
+    const h = hitmap[i];
+    if(x>=h.x0 && x<=h.x1 && y>=h.y0 && y<=h.y1) return h;
+  }
+  return null;
+}
+/* -------------------------------------------------------------- controls */
+const $ = id => document.getElementById(id);
+function initRegions(){
+  const sel = $("region");
+  sel.innerHTML = "";                       // re-runnable: the app re-boots in place
+  DATA.regions.forEach((r,i)=>{
+    const o = document.createElement("option");
+    o.value = i; o.textContent = r.region_id + "  (" + r.seeds.length + " seeds, " + r.rows.length + " genomes)";
+    sel.appendChild(o);
+  });
+  sel.value = 0;
+  sel.onchange = ()=>{ st.region = +sel.value; st.panX = 0; scroller.scrollTop = 0;
+                       clearSelection(); recompute(); };
+}
+function setCutoff(v){
+  const maxCut = Math.max(1, META.max_candidate_gap);
+  v = Math.max(0, Math.min(maxCut, v|0));
+  st.cutoff = v; $("cutoff").value = v; $("cutoffR").value = v;
+  clearSelection(); recompute();
+}
+
+function wireOnce(){                 /* listeners attached exactly once */
+window.addEventListener("resize", ()=>{ if(DATA) layout(); });
+document.getElementById("panelClose").onclick = ()=>{ clearSelection(); draw(); };
+cv.addEventListener("mousedown", e=>{ dragging=true; dragged=false; dragX=e.clientX; });
+window.addEventListener("mouseup", ()=>{ dragging=false; });
+cv.addEventListener("mousemove", e=>{
+  const r = cv.getBoundingClientRect(), x = e.clientX-r.left, y = e.clientY-r.top;
+  if(dragging){
+    const dx = e.clientX - dragX;
+    if(Math.abs(dx) > 2) dragged = true;
+    st.panX += dx; dragX = e.clientX; draw(); tip.style.display="none"; return;
+  }
+  const h = hitAt(x,y);
+  if(h){
+    cv.style.cursor = "pointer";
+    const changed = !st.hover || st.hover.seed !== h.seed || st.hover.row !== h.row;
+    st.hover = h;
+    if(changed) draw();
+    showTip(h, e);
+  } else {
+    cv.style.cursor = "grab";
+    if(st.hover){ st.hover = null; draw(); }
+    tip.style.display = "none";
+  }
+});
+cv.addEventListener("mouseleave", ()=>{ st.hover=null; tip.style.display="none"; draw(); });
+cv.addEventListener("click", e=>{
+  if(dragged) return;
+  const r = cv.getBoundingClientRect(), h = hitAt(e.clientX-r.left, e.clientY-r.top);
+  if(!h || !h.gene){ clearSelection(); draw(); return; }
+  const key = geneKey(h.cand, h.gene);
+  if(st.selected && st.selected.row === h.row && st.selected.key === key){
+    clearSelection();                       // clicking the same gene deselects
+  } else {
+    st.selected = {row:h.row, key:key, seed:h.seed, gene:h.gene,
+                   cand:h.cand, secondary:!!h.secondary};
+    st.pinnedSeed = h.seed >= 0 ? h.seed : null;   // context genes never pin a family
+    showPanel(st.selected);
+  }
+  draw();
+});
+window.addEventListener("keydown", e=>{ if(e.key==="Escape"){ clearSelection(); draw(); } });
+scroller.addEventListener("scroll", draw, {passive:true});
+cv.addEventListener("wheel", e=>{
+  if(e.shiftKey){ e.preventDefault(); st.panX -= e.deltaY + e.deltaX; draw(); }
+}, {passive:false});
+
+/* ------------------------------------------------------------- controls */
+$("cutoff").oninput = e => setCutoff(+e.target.value);
+$("cutoffR").oninput = e => setCutoff(+e.target.value);
+$("q").oninput = e => { st.q = e.target.value; refilter(); };
+$("sort").onchange = e => { st.sort = e.target.value; refilter(); };
+for(const [id,key] of [["ctx","ctx"],["lab","lab"],["lnk","lnk"],["flip","flip"]])
+  $(id).onchange = e => { st[key] = e.target.checked; draw(); };
+$("others").onchange = e => { st.others = e.target.checked; draw(); };
+$("disp").onchange = e => { st.dispFilter = e.target.value; refilter(); };
+$("align").onchange = e => { st.align = e.target.value; draw(); };
+$("zoom").oninput = e => { st.pitch = +e.target.value; draw(); };
+$("reset").onclick = ()=>{ st.panX=0; clearSelection(); scroller.scrollTop=0; draw(); };
+$("dl").onclick = ()=>{
+  const R = region();
+  const head = ["taxon_id","assembly_id","genome_id","contig","n_found_seeds","n_expected_seeds",
+                "observed_order","orientation","max_gap","total_intervening","status",
+                "dispersion","n_copies_elsewhere","mean_ortholog_score"];
+  const lines = [head.join("\t")];
+  for(const i of st.view){
+    const r = st.rows[i], c = r.best;
+    lines.push([r.tax, r.asm||"", r.gid, c?S[c.c]:"", r.nf||0, R.seeds.length,
+      c ? c.occ.map(o=>R.seeds[o[0]]).join(",") : "", c ? (c.ori?"reverse":"forward") : "",
+      c?c.mx:"", c?c.ti:"", r.status, r.disp,
+      c && c.gh ? c.gh.length : 0, c && c.ms !== undefined ? c.ms : ""].join("\t"));
+  }
+  const blob = new Blob([lines.join("\n")], {type:"text/tab-separated-values"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = R.region_id + "_cutoff" + st.cutoff + ".tsv";
+  a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+};
+
+}   /* end wireOnce */
+
+/* ------------------------------------------------------------------ boot */
+function syncControls(){
+  $("cutoff").value = st.cutoff; $("cutoffR").value = st.cutoff;
+  $("q").value = st.q; $("sort").value = st.sort; $("align").value = st.align;
+  $("zoom").value = st.pitch;
+  $("ctx").checked = st.ctx; $("lab").checked = st.lab;
+  $("lnk").checked = st.lnk; $("flip").checked = st.flip;
+  $("others").checked = st.others;
+}
+
+/* Render a payload.  Safe to call repeatedly: the local app calls it again
+   after every run instead of reloading the page.                            */
+function bootViewer(payload){
+  DATA = payload;
+  S = DATA.strings;
+  META = DATA.meta;
+  st = freshState();
+  const maxCut = Math.max(1, META.max_candidate_gap);
+  $("cutoff").max = maxCut; $("cutoffR").max = maxCut;
+  syncControls();
+  clearSelection();
+  scroller.scrollTop = 0;
+  const sub = document.getElementById("sub");
+  if(sub) sub.textContent = META.n_rows + " genome rows \u00b7 generated " + META.generated;
+  initRegions();
+  recompute();
+  layout();
+}
+/*VIEWER_JS_END*/
+</script>
+<script>
+/* standalone file: boot straight from the inlined payload */
+wireOnce();
+bootViewer(JSON.parse(document.getElementById("synteny-data").textContent));
+</script>
+</body>
+</html>

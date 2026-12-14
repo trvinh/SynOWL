@@ -1,0 +1,6 @@
+# reference seed order, one seed per line
+# an optional second column is the short label drawn in the gene boxes
+A	traA
+B	traB
+C	traC
+D	traD

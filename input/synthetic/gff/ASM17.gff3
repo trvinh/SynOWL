@@ -1,0 +1,15 @@
+##gff-version 3
+##sequence-region c1 1 8400
+c1	synthetic	CDS	100	1000	.	+	0	ID=cds-tax17_score_pick_ctx001;Parent=gene-tax17_score_pick_ctx001;Name=tax17_score_pick_ctx001;protein_id=tax17_score_pick_ctx001;locus_tag=tax17_score_pick_ctx001;product=hypothetical protein
+c1	synthetic	CDS	1300	2200	.	+	0	ID=cds-tax17_score_pick_A1;Parent=gene-tax17_score_pick_A1;Name=tax17_score_pick_A1;protein_id=tax17_score_pick_A1;locus_tag=tax17_score_pick_A1;product=seed A ortholog
+c1	synthetic	CDS	2500	3400	.	+	0	ID=cds-tax17_score_pick_B1;Parent=gene-tax17_score_pick_B1;Name=tax17_score_pick_B1;protein_id=tax17_score_pick_B1;locus_tag=tax17_score_pick_B1;product=seed B ortholog
+c1	synthetic	CDS	3700	4600	.	+	0	ID=cds-tax17_score_pick_C1;Parent=gene-tax17_score_pick_C1;Name=tax17_score_pick_C1;protein_id=tax17_score_pick_C1;locus_tag=tax17_score_pick_C1;product=seed C ortholog
+c1	synthetic	CDS	4900	5800	.	+	0	ID=cds-tax17_score_pick_D1;Parent=gene-tax17_score_pick_D1;Name=tax17_score_pick_D1;protein_id=tax17_score_pick_D1;locus_tag=tax17_score_pick_D1;product=seed D ortholog
+c1	synthetic	CDS	6100	7000	.	+	0	ID=cds-tax17_score_pick_ctx002;Parent=gene-tax17_score_pick_ctx002;Name=tax17_score_pick_ctx002;protein_id=tax17_score_pick_ctx002;locus_tag=tax17_score_pick_ctx002;product=hypothetical protein
+##sequence-region c2 1 8400
+c2	synthetic	CDS	100	1000	.	+	0	ID=cds-tax17_score_pick_ctx003;Parent=gene-tax17_score_pick_ctx003;Name=tax17_score_pick_ctx003;protein_id=tax17_score_pick_ctx003;locus_tag=tax17_score_pick_ctx003;product=hypothetical protein
+c2	synthetic	CDS	1300	2200	.	+	0	ID=cds-tax17_score_pick_A2;Parent=gene-tax17_score_pick_A2;Name=tax17_score_pick_A2;protein_id=tax17_score_pick_A2;locus_tag=tax17_score_pick_A2;product=seed A ortholog
+c2	synthetic	CDS	2500	3400	.	+	0	ID=cds-tax17_score_pick_B2;Parent=gene-tax17_score_pick_B2;Name=tax17_score_pick_B2;protein_id=tax17_score_pick_B2;locus_tag=tax17_score_pick_B2;product=seed B ortholog
+c2	synthetic	CDS	3700	4600	.	+	0	ID=cds-tax17_score_pick_C2;Parent=gene-tax17_score_pick_C2;Name=tax17_score_pick_C2;protein_id=tax17_score_pick_C2;locus_tag=tax17_score_pick_C2;product=seed C ortholog
+c2	synthetic	CDS	4900	5800	.	+	0	ID=cds-tax17_score_pick_D2;Parent=gene-tax17_score_pick_D2;Name=tax17_score_pick_D2;protein_id=tax17_score_pick_D2;locus_tag=tax17_score_pick_D2;product=seed D ortholog
+c2	synthetic	CDS	6100	7000	.	+	0	ID=cds-tax17_score_pick_ctx004;Parent=gene-tax17_score_pick_ctx004;Name=tax17_score_pick_ctx004;protein_id=tax17_score_pick_ctx004;locus_tag=tax17_score_pick_ctx004;product=hypothetical protein

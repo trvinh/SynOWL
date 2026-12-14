@@ -1,0 +1,34 @@
+##gff-version 3
+##sequence-region c1 1 7200
+c1	synthetic	CDS	100	1000	.	+	0	ID=cds-tax06_diff_contigs_ctx001;Parent=gene-tax06_diff_contigs_ctx001;Name=tax06_diff_contigs_ctx001;protein_id=tax06_diff_contigs_ctx001;locus_tag=tax06_diff_contigs_ctx001;product=hypothetical protein
+c1	synthetic	CDS	1300	2200	.	+	0	ID=cds-tax06_diff_contigs_A1;Parent=gene-tax06_diff_contigs_A1;Name=tax06_diff_contigs_A1;protein_id=tax06_diff_contigs_A1;locus_tag=tax06_diff_contigs_A1;product=seed A ortholog
+c1	synthetic	CDS	2500	3400	.	+	0	ID=cds-tax06_diff_contigs_B1;Parent=gene-tax06_diff_contigs_B1;Name=tax06_diff_contigs_B1;protein_id=tax06_diff_contigs_B1;locus_tag=tax06_diff_contigs_B1;product=seed B ortholog
+c1	synthetic	CDS	3700	4600	.	+	0	ID=cds-tax06_diff_contigs_C1;Parent=gene-tax06_diff_contigs_C1;Name=tax06_diff_contigs_C1;protein_id=tax06_diff_contigs_C1;locus_tag=tax06_diff_contigs_C1;product=seed C ortholog
+c1	synthetic	CDS	4900	5800	.	+	0	ID=cds-tax06_diff_contigs_ctx002;Parent=gene-tax06_diff_contigs_ctx002;Name=tax06_diff_contigs_ctx002;protein_id=tax06_diff_contigs_ctx002;locus_tag=tax06_diff_contigs_ctx002;product=hypothetical protein
+##sequence-region c2 1 6000
+c2	synthetic	CDS	100	1000	.	+	0	ID=cds-tax06_diff_contigs_ctx003;Parent=gene-tax06_diff_contigs_ctx003;Name=tax06_diff_contigs_ctx003;protein_id=tax06_diff_contigs_ctx003;locus_tag=tax06_diff_contigs_ctx003;product=hypothetical protein
+c2	synthetic	CDS	1300	2200	.	+	0	ID=cds-tax06_diff_contigs_ctx004;Parent=gene-tax06_diff_contigs_ctx004;Name=tax06_diff_contigs_ctx004;protein_id=tax06_diff_contigs_ctx004;locus_tag=tax06_diff_contigs_ctx004;product=hypothetical protein
+c2	synthetic	CDS	2500	3400	.	+	0	ID=cds-tax06_diff_contigs_D1;Parent=gene-tax06_diff_contigs_D1;Name=tax06_diff_contigs_D1;protein_id=tax06_diff_contigs_D1;locus_tag=tax06_diff_contigs_D1;product=seed D ortholog
+c2	synthetic	CDS	3700	4600	.	+	0	ID=cds-tax06_diff_contigs_ctx005;Parent=gene-tax06_diff_contigs_ctx005;Name=tax06_diff_contigs_ctx005;protein_id=tax06_diff_contigs_ctx005;locus_tag=tax06_diff_contigs_ctx005;product=hypothetical protein
+##sequence-region cw 1 12000
+cw	synthetic	CDS	100	1000	.	+	0	ID=cds-tax06_diff_contigs_ctx006;Parent=gene-tax06_diff_contigs_ctx006;Name=tax06_diff_contigs_ctx006;protein_id=tax06_diff_contigs_ctx006;locus_tag=tax06_diff_contigs_ctx006;product=hypothetical protein
+cw	synthetic	CDS	1300	2200	.	+	0	ID=cds-tax06_diff_contigs_w11;Parent=gene-tax06_diff_contigs_w11;Name=tax06_diff_contigs_w11;protein_id=tax06_diff_contigs_w11;locus_tag=tax06_diff_contigs_w11;product=seed w1 ortholog
+cw	synthetic	CDS	2500	3400	.	+	0	ID=cds-tax06_diff_contigs_ctx007;Parent=gene-tax06_diff_contigs_ctx007;Name=tax06_diff_contigs_ctx007;protein_id=tax06_diff_contigs_ctx007;locus_tag=tax06_diff_contigs_ctx007;product=hypothetical protein
+cw	synthetic	CDS	3700	4600	.	+	0	ID=cds-tax06_diff_contigs_ctx008;Parent=gene-tax06_diff_contigs_ctx008;Name=tax06_diff_contigs_ctx008;protein_id=tax06_diff_contigs_ctx008;locus_tag=tax06_diff_contigs_ctx008;product=hypothetical protein
+cw	synthetic	CDS	4900	5800	.	+	0	ID=cds-tax06_diff_contigs_w21;Parent=gene-tax06_diff_contigs_w21;Name=tax06_diff_contigs_w21;protein_id=tax06_diff_contigs_w21;locus_tag=tax06_diff_contigs_w21;product=seed w2 ortholog
+cw	synthetic	CDS	6100	7000	.	+	0	ID=cds-tax06_diff_contigs_w31;Parent=gene-tax06_diff_contigs_w31;Name=tax06_diff_contigs_w31;protein_id=tax06_diff_contigs_w31;locus_tag=tax06_diff_contigs_w31;product=seed w3 ortholog
+cw	synthetic	CDS	7300	8200	.	+	0	ID=cds-tax06_diff_contigs_ctx009;Parent=gene-tax06_diff_contigs_ctx009;Name=tax06_diff_contigs_ctx009;protein_id=tax06_diff_contigs_ctx009;locus_tag=tax06_diff_contigs_ctx009;product=hypothetical protein
+cw	synthetic	CDS	8500	9400	.	+	0	ID=cds-tax06_diff_contigs_w41;Parent=gene-tax06_diff_contigs_w41;Name=tax06_diff_contigs_w41;protein_id=tax06_diff_contigs_w41;locus_tag=tax06_diff_contigs_w41;product=seed w4 ortholog
+cw	synthetic	CDS	9700	10600	.	+	0	ID=cds-tax06_diff_contigs_ctx010;Parent=gene-tax06_diff_contigs_ctx010;Name=tax06_diff_contigs_ctx010;protein_id=tax06_diff_contigs_ctx010;locus_tag=tax06_diff_contigs_ctx010;product=hypothetical protein
+##sequence-region cx 1 14400
+cx	synthetic	CDS	100	1000	.	+	0	ID=cds-tax06_diff_contigs_ctx011;Parent=gene-tax06_diff_contigs_ctx011;Name=tax06_diff_contigs_ctx011;protein_id=tax06_diff_contigs_ctx011;locus_tag=tax06_diff_contigs_ctx011;product=hypothetical protein
+cx	synthetic	CDS	1300	2200	.	+	0	ID=cds-tax06_diff_contigs_ctx012;Parent=gene-tax06_diff_contigs_ctx012;Name=tax06_diff_contigs_ctx012;protein_id=tax06_diff_contigs_ctx012;locus_tag=tax06_diff_contigs_ctx012;product=hypothetical protein
+cx	synthetic	CDS	2500	3400	.	+	0	ID=cds-tax06_diff_contigs_w51;Parent=gene-tax06_diff_contigs_w51;Name=tax06_diff_contigs_w51;protein_id=tax06_diff_contigs_w51;locus_tag=tax06_diff_contigs_w51;product=seed w5 ortholog
+cx	synthetic	CDS	3700	4600	.	+	0	ID=cds-tax06_diff_contigs_w61;Parent=gene-tax06_diff_contigs_w61;Name=tax06_diff_contigs_w61;protein_id=tax06_diff_contigs_w61;locus_tag=tax06_diff_contigs_w61;product=seed w6 ortholog
+cx	synthetic	CDS	4900	5800	.	+	0	ID=cds-tax06_diff_contigs_ctx013;Parent=gene-tax06_diff_contigs_ctx013;Name=tax06_diff_contigs_ctx013;protein_id=tax06_diff_contigs_ctx013;locus_tag=tax06_diff_contigs_ctx013;product=hypothetical protein
+cx	synthetic	CDS	6100	7000	.	+	0	ID=cds-tax06_diff_contigs_w71;Parent=gene-tax06_diff_contigs_w71;Name=tax06_diff_contigs_w71;protein_id=tax06_diff_contigs_w71;locus_tag=tax06_diff_contigs_w71;product=seed w7 ortholog
+cx	synthetic	CDS	7300	8200	.	+	0	ID=cds-tax06_diff_contigs_ctx014;Parent=gene-tax06_diff_contigs_ctx014;Name=tax06_diff_contigs_ctx014;protein_id=tax06_diff_contigs_ctx014;locus_tag=tax06_diff_contigs_ctx014;product=hypothetical protein
+cx	synthetic	CDS	8500	9400	.	+	0	ID=cds-tax06_diff_contigs_ctx015;Parent=gene-tax06_diff_contigs_ctx015;Name=tax06_diff_contigs_ctx015;protein_id=tax06_diff_contigs_ctx015;locus_tag=tax06_diff_contigs_ctx015;product=hypothetical protein
+cx	synthetic	CDS	9700	10600	.	+	0	ID=cds-tax06_diff_contigs_ctx016;Parent=gene-tax06_diff_contigs_ctx016;Name=tax06_diff_contigs_ctx016;protein_id=tax06_diff_contigs_ctx016;locus_tag=tax06_diff_contigs_ctx016;product=hypothetical protein
+cx	synthetic	CDS	10900	11800	.	+	0	ID=cds-tax06_diff_contigs_ctx017;Parent=gene-tax06_diff_contigs_ctx017;Name=tax06_diff_contigs_ctx017;protein_id=tax06_diff_contigs_ctx017;locus_tag=tax06_diff_contigs_ctx017;product=hypothetical protein
+cx	synthetic	CDS	12100	13000	.	+	0	ID=cds-tax06_diff_contigs_w81;Parent=gene-tax06_diff_contigs_w81;Name=tax06_diff_contigs_w81;protein_id=tax06_diff_contigs_w81;locus_tag=tax06_diff_contigs_w81;product=seed w8 ortholog

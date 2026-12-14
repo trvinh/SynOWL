@@ -1,0 +1,29 @@
+##gff-version 3
+##sequence-region cref 1 8400
+cref	synthetic	CDS	100	1000	.	+	0	ID=cds-ref_ctx001;Parent=gene-ref_ctx001;Name=ref_ctx001;protein_id=ref_ctx001;locus_tag=ref_ctx001;product=hypothetical protein
+cref	synthetic	CDS	1300	2200	.	+	0	ID=cds-A;Parent=gene-A;Name=A;protein_id=A;locus_tag=A;product=seed  ortholog
+cref	synthetic	CDS	2500	3400	.	+	0	ID=cds-B;Parent=gene-B;Name=B;protein_id=B;locus_tag=B;product=seed  ortholog
+cref	synthetic	CDS	3700	4600	.	+	0	ID=cds-C;Parent=gene-C;Name=C;protein_id=C;locus_tag=C;product=seed  ortholog
+cref	synthetic	CDS	4900	5800	.	+	0	ID=cds-D;Parent=gene-D;Name=D;protein_id=D;locus_tag=D;product=seed  ortholog
+cref	synthetic	CDS	6100	7000	.	+	0	ID=cds-ref_ctx002;Parent=gene-ref_ctx002;Name=ref_ctx002;protein_id=ref_ctx002;locus_tag=ref_ctx002;product=hypothetical protein
+##sequence-region cwref 1 25200
+cwref	synthetic	CDS	100	1000	.	+	0	ID=cds-ref_ctx003;Parent=gene-ref_ctx003;Name=ref_ctx003;protein_id=ref_ctx003;locus_tag=ref_ctx003;product=hypothetical protein
+cwref	synthetic	CDS	1300	2200	.	+	0	ID=cds-w1;Parent=gene-w1;Name=w1;protein_id=w1;locus_tag=w1;product=seed w ortholog
+cwref	synthetic	CDS	2500	3400	.	+	0	ID=cds-ref_ctx004;Parent=gene-ref_ctx004;Name=ref_ctx004;protein_id=ref_ctx004;locus_tag=ref_ctx004;product=hypothetical protein
+cwref	synthetic	CDS	3700	4600	.	+	0	ID=cds-ref_ctx005;Parent=gene-ref_ctx005;Name=ref_ctx005;protein_id=ref_ctx005;locus_tag=ref_ctx005;product=hypothetical protein
+cwref	synthetic	CDS	4900	5800	.	+	0	ID=cds-w2;Parent=gene-w2;Name=w2;protein_id=w2;locus_tag=w2;product=seed w ortholog
+cwref	synthetic	CDS	6100	7000	.	+	0	ID=cds-w3;Parent=gene-w3;Name=w3;protein_id=w3;locus_tag=w3;product=seed w ortholog
+cwref	synthetic	CDS	7300	8200	.	+	0	ID=cds-ref_ctx006;Parent=gene-ref_ctx006;Name=ref_ctx006;protein_id=ref_ctx006;locus_tag=ref_ctx006;product=hypothetical protein
+cwref	synthetic	CDS	8500	9400	.	+	0	ID=cds-w4;Parent=gene-w4;Name=w4;protein_id=w4;locus_tag=w4;product=seed w ortholog
+cwref	synthetic	CDS	9700	10600	.	+	0	ID=cds-ref_ctx007;Parent=gene-ref_ctx007;Name=ref_ctx007;protein_id=ref_ctx007;locus_tag=ref_ctx007;product=hypothetical protein
+cwref	synthetic	CDS	10900	11800	.	+	0	ID=cds-ref_ctx008;Parent=gene-ref_ctx008;Name=ref_ctx008;protein_id=ref_ctx008;locus_tag=ref_ctx008;product=hypothetical protein
+cwref	synthetic	CDS	12100	13000	.	+	0	ID=cds-ref_ctx009;Parent=gene-ref_ctx009;Name=ref_ctx009;protein_id=ref_ctx009;locus_tag=ref_ctx009;product=hypothetical protein
+cwref	synthetic	CDS	13300	14200	.	+	0	ID=cds-w5;Parent=gene-w5;Name=w5;protein_id=w5;locus_tag=w5;product=seed w ortholog
+cwref	synthetic	CDS	14500	15400	.	+	0	ID=cds-w6;Parent=gene-w6;Name=w6;protein_id=w6;locus_tag=w6;product=seed w ortholog
+cwref	synthetic	CDS	15700	16600	.	+	0	ID=cds-ref_ctx010;Parent=gene-ref_ctx010;Name=ref_ctx010;protein_id=ref_ctx010;locus_tag=ref_ctx010;product=hypothetical protein
+cwref	synthetic	CDS	16900	17800	.	+	0	ID=cds-w7;Parent=gene-w7;Name=w7;protein_id=w7;locus_tag=w7;product=seed w ortholog
+cwref	synthetic	CDS	18100	19000	.	+	0	ID=cds-ref_ctx011;Parent=gene-ref_ctx011;Name=ref_ctx011;protein_id=ref_ctx011;locus_tag=ref_ctx011;product=hypothetical protein
+cwref	synthetic	CDS	19300	20200	.	+	0	ID=cds-ref_ctx012;Parent=gene-ref_ctx012;Name=ref_ctx012;protein_id=ref_ctx012;locus_tag=ref_ctx012;product=hypothetical protein
+cwref	synthetic	CDS	20500	21400	.	+	0	ID=cds-ref_ctx013;Parent=gene-ref_ctx013;Name=ref_ctx013;protein_id=ref_ctx013;locus_tag=ref_ctx013;product=hypothetical protein
+cwref	synthetic	CDS	21700	22600	.	+	0	ID=cds-ref_ctx014;Parent=gene-ref_ctx014;Name=ref_ctx014;protein_id=ref_ctx014;locus_tag=ref_ctx014;product=hypothetical protein
+cwref	synthetic	CDS	22900	23800	.	+	0	ID=cds-w8;Parent=gene-w8;Name=w8;protein_id=w8;locus_tag=w8;product=seed w ortholog

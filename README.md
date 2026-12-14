@@ -6,7 +6,8 @@ many taxa, with an interactive browser viewer and a local no-upload GUI.
 Given an ordered window of neighbouring seed genes in a reference genome and an
 ortholog table, SynOWL locates the orthologous window in every other genome and
 judges how well it held together — judged on **the number of genes
-separating consecutive seed orthologs**, never on base-pair distance — and
+separating consecutive seed orthologs, beyond what the reference itself has
+between the same two seeds**, never on base-pair distance — and
 renders the complete gene interval, context genes included, as one row per
 genome.
 
@@ -59,6 +60,11 @@ Starts a server on `127.0.0.1:8770` and opens a browser. You **point at files
 where they already are** — nothing is uploaded, nothing is copied, and nothing is
 written to disk until you press *Save results*.
 
+* **Four numbered steps, one card each** — *Data*, *Neighbourhood*, *Reference
+  genome*, *Settings*. Each card shows whether it is complete, only the inputs
+  that apply to your choices are visible (a GFF folder *or* a map file; a seed
+  list, a regions file *or* one gene plus a window), and the bar at the bottom
+  says what is still missing before **Run**.
 * **Path fields with a built-in file browser.** The server reads your own
   filesystem, so pointing at a folder of several hundred GFFs costs nothing —
   nothing is copied or uploaded.
@@ -356,11 +362,60 @@ puts the row back. `--infer-seed-order-from-reference` remains for the narrower
 case where the reference GFF carries the seed ids themselves and there is no
 ortholog table entry for it.
 
+## How gaps are judged: always against the reference
+
+A gap is the number of genes between two neighbouring seed orthologs. SynOWL
+does not hold that number against the cutoff directly. It first subtracts the
+number of genes the **reference** has between the same two seeds, and only what
+is left, the *gap excess*, counts:
+
+```
+excess = max(0, gap in this genome - gap between the same two seeds in the reference)
+syntenic only if every excess <= --distance-cutoff
+```
+
+So the cutoff answers *how many genes may a genome have in addition to the
+reference layout*, not *how many genes may sit between two seeds*. That matters
+whenever the seeds are not adjacent in the reference, which in a real cluster
+is the normal case. The demo's sparse `w1 … w8` cluster shows it. Reference
+`ASM01`, cutoff 3, default candidate gap:
+
+| genome | raw `max_gap` | `max_gap_excess` | status (default) | status with `--absolute-gaps` |
+| --- | --- | --- | --- | --- |
+| `tax05_reversed` (same spacing as the reference) | 4 | 0 | `conserved_reversed` | `not_syntenic` |
+| `tax13_tandem_dup` | 4 | 0 | `conserved` | `not_syntenic` |
+| `tax02_inserted` (two extra genes) | 4 | 2 | `conserved` | `not_syntenic` |
+| `tax03_cutoff` (eight extra genes) | 9 | 8 | `not_syntenic` | `not_syntenic` |
+
+Read in absolute genes, a genome that is a perfect copy of the reference fails,
+and so does the reference compared with itself. Read against the reference, only
+genuinely inserted genes count.
+
+The rules in full:
+
+* the reference gap is counted the same way as any gap: `|index_a - index_b| - 1`
+  along the reference contig;
+* a genome **tighter** than the reference is not penalised: the excess never
+  goes below 0;
+* a seed missing from a genome costs nothing: the reference gap across it spans
+  the missing seed too;
+* where the reference cannot say (no `--reference-gff`, a seed the reference
+  does not carry, two seeds on different reference contigs, two copies of one
+  seed) the reference gap is 0 and the raw gap counts in full;
+* the candidate gap (`--max-candidate-gap`) reads the excess as well, so a
+  locus laid out like the reference is never split into pieces;
+* `--absolute-gaps` turns all of this off and counts every gene.
+
+`regions.tsv` reports all three: `gaps` (raw), `reference_gaps`, and
+`gap_excess` / `max_gap_excess` / `total_gap_excess`. The viewer's tooltips show
+`max gap 4 (+0 vs reference)`.
+
 ## The three numbers
 
 `--distance-cutoff`, `--max-candidate-gap` and `--flank` are easy to confuse,
-so here they are on one worked example. A reference of `A B C D` (adjacent) and
-one genome arranged like this:
+so here they are on one worked example. A reference of `A B C D` (adjacent, so
+every reference gap is 0 and the gap excess equals the raw gap) and one genome
+arranged like this:
 
 ```
 index   0  1  2  3  4  5  6  7  8  9 10 11 12 13 14 15 16 17 18 19 20 21
@@ -411,20 +466,23 @@ into fragments.
 
 It is a generic default, not a reading of your data: it assumes a compact
 cluster. For a spread-out one it is wrong. On the demo's sparse `w1 … w8`
-cluster (`--reference-seeds w1,w2,w3,w4,w5,w6,w7,w8`), tightening it below the
-default costs you seeds:
+cluster (`--reference-seeds w1,w2,w3,w4,w5,w6,w7,w8`, reference `ASM01`),
+tightening it below the default costs you seeds:
 
 | `--max-candidate-gap` | mean seeds in the winning region | mean loci per genome |
 | --- | --- | --- |
-| 3 | 6.2 / 8 | 1.50 |
+| 3 | 7.1 / 8 | 1.42 |
 | 5 | 7.1 / 8 | 1.42 |
-| 10 (auto) | 7.4 / 8 | 1.25 |
+| 10 (auto) | 7.4 / 8 | 1.17 |
 | 40 | 7.4 / 8 | 1.17 |
 
-Note that widening it often makes the *status* look **worse**. One genome in
-that table goes from `partially_conserved` (7/8 seeds, `max_gap 3`) at gap 3 to
-`not_syntenic` (8/8 seeds, `max_gap 4`) at gap 5 — and the second is the honest
-answer. The tidy region was tidy only because a seed had been dropped out of it.
+Because the candidate gap reads the gap *excess*, the reference's own spacing
+never splits a locus; only genes beyond it do. With `--absolute-gaps` the same
+cluster loses more (6.2 / 8 seeds at gap 3), and widening the gap can make the
+*status* look **worse**: `tax02_inserted` goes from `partially_conserved`
+(7/8 seeds, `max_gap 3`) at gap 3 to `not_syntenic` (8/8 seeds, `max_gap 4`) at
+gap 5. The second is the honest answer for that reading: the tidy region was
+tidy only because a seed had been dropped out of it.
 
 The opposite failure is real too. `tax08_multi_ortholog` carries the `A B C D`
 cluster twice, 25 genes apart:
@@ -458,6 +516,7 @@ results/
 `regions.tsv` carries `anchor_start_seed/ortholog`, `anchor_end_seed/ortholog`,
 `contig`, `n_expected_seeds`, `n_found_seeds`, `observed_order`, `expected_order`,
 `orientation`, `strand_concordance`, `inversion_support`, `max_gap`, `gaps`,
+`reference_gaps`, `gap_excess`, `max_gap_excess`, `total_gap_excess`,
 `total_intervening_genes`, `n_intervening_genes`, `n_out_of_order`,
 `n_duplicate_orthologs`, `same_contig`, `truncated_start/end`,
 `seeds_on_other_contigs`, `missing_seeds`, `passes_cutoff`, `syntenic`, `status`.
@@ -594,7 +653,7 @@ python3 -m synowl run
   [--seed-labels FILE] [--infer-seed-order-from-reference]
   [--id-attributes protein_id,locus_tag,ID,...]
   [--feature-types CDS]
-  [--distance-cutoff 3] [--max-candidate-gap N|auto] [--flank 0]
+  [--distance-cutoff 3] [--max-candidate-gap N|auto] [--absolute-gaps] [--flank 0]
   [--paralog-score-margin 0.05] [--max-ghosts 12]
   [--max-interval-genes 400] [--max-candidates 8]
   [--output results] [--title STR] [--viewer-mode inline|external|none]
@@ -615,7 +674,7 @@ PYTHONPATH=src:scripts:tests python3 -m unittest discover -s tests -t tests
 PYTHONPATH=src:scripts python3 -m pytest tests -q
 ```
 
-164 tests, all running against the generated demo dataset — no external data
+190 tests, all running against the generated demo dataset — no external data
 needed. They cover GFF parsing, the ortholog reader (both table shapes), the
 seed-list reader, seed windows in both units, reference anchoring, every edge
 case in `CASES.md`, the dispersion axis, seed-copy accounting, score

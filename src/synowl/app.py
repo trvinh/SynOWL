@@ -104,7 +104,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     alg_g = run_p.add_argument_group("algorithm")
     alg_g.add_argument("--distance-cutoff", type=int, default=3,
-                       help="max number of non-seed genes allowed between consecutive seed orthologs")
+                       help="max number of extra genes allowed between consecutive seed "
+                            "orthologs, beyond the genes the reference has between the "
+                            "same two seeds (see --absolute-gaps)")
+    alg_g.add_argument("--absolute-gaps", action="store_true",
+                       help="count every intervening gene against the cutoff and the "
+                            "candidate gap, ignoring the spacing in the reference")
     alg_g.add_argument("--max-candidate-gap", type=int, default=None,
                        help="clustering gap that separates candidate regions: seeds "
                             "further apart than this start a new candidate "
@@ -215,6 +220,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         max_interval_genes=args.max_interval_genes,
         paralog_score_margin=args.paralog_score_margin,
         max_ghosts=args.max_ghosts,
+        relative_gaps=not args.absolute_gaps,
     )
     cfg = RunConfig(
         orthologs=args.orthologs,

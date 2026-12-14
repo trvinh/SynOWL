@@ -10,7 +10,9 @@ First packaged release. Beta: the interfaces may still change.
 
 ### Added
 - Gene-order synteny analysis of a seed-gene neighbourhood across many genomes,
-  judged on the number of genes between consecutive seed orthologs.
+  judged on the number of genes between consecutive seed orthologs beyond the
+  number the reference has between the same two seeds (`--absolute-gaps` counts
+  every gene instead).
 - Eight-status classification plus an orthogonal dispersion axis.
 - One-to-many orthology resolved by contig-local clustering and deterministic
   candidate ranking.

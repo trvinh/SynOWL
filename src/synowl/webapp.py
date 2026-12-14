@@ -204,12 +204,17 @@ def _seed_input(cfg: dict) -> Tuple[List[str], Dict[str, str]]:
     return seeds, labels
 
 
+def _truthy(value) -> bool:
+    return str(value).strip().lower() in ("1", "true", "yes", "on")
+
+
 def _base_config(cfg: dict) -> RunConfig:
     params = SyntenyParams.create(
         distance_cutoff=int(cfg.get("distance_cutoff") or 3),
         max_candidate_gap=(int(cfg["max_candidate_gap"])
                            if str(cfg.get("max_candidate_gap") or "").strip() else None),
         flank=int(cfg.get("flank") or 0),
+        relative_gaps=not _truthy(cfg.get("absolute_gaps")),
     )
     seeds, labels = _seed_input(cfg)
     if (cfg.get("window_seed") or "").strip():
@@ -473,6 +478,8 @@ def _command_for(cfg: dict) -> str:
     add("--seed-labels", cfg.get("seed_labels"))
     add("--distance-cutoff", cfg.get("distance_cutoff") or 3)
     add("--max-candidate-gap", cfg.get("max_candidate_gap"))
+    if _truthy(cfg.get("absolute_gaps")):
+        parts.append("  --absolute-gaps")
     add("--flank", cfg.get("flank") or 0)
     parts.append("  --output results/")
     return " \\\n".join(parts)

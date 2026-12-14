@@ -228,6 +228,13 @@ class Candidate:
     gaps: List[int] = field(default_factory=list)  # between consecutive occurrences
     max_gap: int = 0
     total_intervening_genes: int = 0
+    #: genes between the same two seeds in the reference, per gap (0 = unknown)
+    ref_gaps: List[int] = field(default_factory=list)
+    #: ``max(0, gap - ref_gap)``: genes this genome has *beyond* the reference.
+    #: This, not the raw gap, is what the cutoff and the ranking read.
+    gap_excess: List[int] = field(default_factory=list)
+    max_excess: int = 0
+    total_excess: int = 0
 
     # contig geometry ------------------------------------------------------
     truncated_start: bool = False

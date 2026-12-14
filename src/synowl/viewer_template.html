@@ -76,7 +76,7 @@
   <h1>__TITLE__ <small id="sub"></small></h1>
   <div class="ctrls">
     <div class="grp"><label for="region">Region</label><select id="region"></select></div>
-    <div class="grp"><label for="cutoff">Distance cutoff</label>
+    <div class="grp"><label for="cutoff" title="Largest number of genes a genome may have between two neighbouring seeds beyond what the reference has there">Distance cutoff</label>
       <input type="number" id="cutoff" min="0" step="1" value="3">
       <input type="range" id="cutoffR" min="0" step="1" value="3"></div>
     <div class="grp"><label for="q">Search</label>
@@ -188,6 +188,11 @@ function dispersionOf(row){
   for(const g of best.gh) if(!bs.has(g[0])) return "split_locus";
   return "dispersed_copies";
 }
+/* "max gap 6 (+0 vs reference)": raw gap, and the excess the cutoff reads */
+function gapText(c){
+  const raw = c.mg !== undefined ? c.mg : c.mx;
+  return "max gap " + raw + (META.relative_gaps ? " (+" + c.mx + " vs reference)" : "");
+}
 function nFound(c){
   if(c._nf === undefined){ const s=new Set(); for(const o of c.occ) s.add(o[0]); c._nf=s.size; }
   return c._nf;
@@ -252,7 +257,7 @@ function refilter(){
     status: i=>[SRANK[st.rows[i].status], -(st.rows[i].nf||0), st.rows[i].tax, st.rows[i].asm||""],
     taxon:  i=>[st.rows[i].tax, st.rows[i].asm||""],
     found:  i=>[-(st.rows[i].nf||0), SRANK[st.rows[i].status], st.rows[i].tax],
-    gap:    i=>[st.rows[i].best?st.rows[i].best.mx:1e9, st.rows[i].tax],
+    gap:    i=>[st.rows[i].best?st.rows[i].best.mx:1e9, st.rows[i].tax],  /* excess */
     dispersion: i=>[DRANK[st.rows[i].disp], SRANK[st.rows[i].status], st.rows[i].tax]
   }[st.sort];
   out.sort((a,b)=>cmpKey(key(a),key(b)));
@@ -682,6 +687,7 @@ function drawStats(){
   document.getElementById("foot2").textContent =
     st.view.length + " / " + st.rows.length + " genomes · cutoff " + st.cutoff +
     " · candidates clustered at gap ≤ " + META.max_candidate_gap +
+    (META.relative_gaps ? " · gaps counted beyond the reference" : " · absolute gaps") +
     (st.hasGhosts ? " · " + st.rows.filter(r=>r.disp!=="single_locus"&&r.disp!=="none").length
                     + " genomes with more than one locus" : "");
 }
@@ -728,8 +734,8 @@ function showTip(hit, ev){
       (e && e[3] ? kv("Start", e[3]) + kv("End", e[4]) : "") +
       (e ? kv("Strand", strandOf(e[2])) : "") +
       (e && e[6] >= 0 && S[e[6]] ? kv("Product", S[e[6]]) : "") +
-      kv("This locus", nFound(hit.cand) + "/" + R.seeds.length + " seeds · max gap " +
-                      hit.cand.mx + (hit.cand.ori ? " · reverse order" : "")) +
+      kv("This locus", nFound(hit.cand) + "/" + R.seeds.length + " seeds · " +
+                      gapText(hit.cand) + (hit.cand.ori ? " · reverse order" : "")) +
       kv("Dispersion", row.disp) +
       '<div style="margin-top:5px;color:var(--muted)">outside the chosen region' +
       (hit.cand.c !== row.best.c ? " \u2014 different contig" : " \u2014 same contig, distant") +
@@ -749,7 +755,7 @@ function showTip(hit, ev){
       kv("Contig", S[hit.cand.c]) +
       (e ? kv("Start", e[3]) + kv("End", e[4]) + kv("Strand", strandOf(e[2])) : "") +
       (e && S[e[6]] ? kv("Product", S[e[6]]) : "") +
-      kv("Region", row.status + " · max gap " + hit.cand.mx +
+      kv("Region", row.status + " · " + gapText(hit.cand) +
          " · " + nFound(hit.cand) + "/" + R.seeds.length + " seeds" +
          (hit.cand.ori ? " · reverse order" : "")) +
       kv("Dispersion", row.disp +
@@ -823,7 +829,7 @@ function showPanel(sel){
   if(!isRef){
     const c = sel.cand;
     html += '<div class="sub">' +
-      prow("Locus", esc(nFound(c) + "/" + R.seeds.length + " seeds \u00b7 max gap " + c.mx +
+      prow("Locus", esc(nFound(c) + "/" + R.seeds.length + " seeds \u00b7 " + gapText(c) +
                         " \u00b7 " + (c.ori ? "reverse" : "forward") + " order")) +
       prow("Region", esc(row.status)) +
       prow("Dispersion", esc(row.disp)) +
@@ -930,14 +936,14 @@ $("reset").onclick = ()=>{ st.panX=0; clearSelection(); scroller.scrollTop=0; dr
 $("dl").onclick = ()=>{
   const R = region();
   const head = ["taxon_id","assembly_id","genome_id","contig","n_found_seeds","n_expected_seeds",
-                "observed_order","orientation","max_gap","total_intervening","status",
+                "observed_order","orientation","max_gap","max_gap_excess","total_gap_excess","status",
                 "dispersion","n_copies_elsewhere","mean_ortholog_score"];
   const lines = [head.join("\t")];
   for(const i of st.view){
     const r = st.rows[i], c = r.best;
     lines.push([r.tax, r.asm||"", r.gid, c?S[c.c]:"", r.nf||0, R.seeds.length,
       c ? c.occ.map(o=>R.seeds[o[0]]).join(",") : "", c ? (c.ori?"reverse":"forward") : "",
-      c?c.mx:"", c?c.ti:"", r.status, r.disp,
+      c?(c.mg !== undefined ? c.mg : c.mx):"", c?c.mx:"", c?c.ti:"", r.status, r.disp,
       c && c.gh ? c.gh.length : 0, c && c.ms !== undefined ? c.ms : ""].join("\t"));
   }
   const blob = new Blob([lines.join("\n")], {type:"text/tab-separated-values"});

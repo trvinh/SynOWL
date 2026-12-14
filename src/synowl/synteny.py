@@ -67,6 +67,10 @@ class SyntenyParams:
     paralog_score_margin: float = 0.05
     #: hard cap on dispersed copies retained per candidate
     max_ghosts: int = 12
+    #: judge each gap against the gap between the same two seeds in the
+    #: reference: only the genes a genome has *in addition* count against the
+    #: cutoff and the candidate gap.  Off = every intervening gene counts.
+    relative_gaps: bool = True
 
     @classmethod
     def create(cls, distance_cutoff: int = 3, max_candidate_gap: Optional[int] = None, **kw):
@@ -152,8 +156,34 @@ def locate_occurrences(
     return occurrences, unlocated
 
 
-def _cluster_by_gap(occurrences: List[Occurrence], max_gap: int) -> List[List[Occurrence]]:
-    """Split contig-sorted occurrences wherever the gene gap exceeds ``max_gap``."""
+def reference_gap(region: ReferenceRegion, seed_a: str, seed_b: str) -> int:
+    """Genes lying between two seeds in the reference (0 when unknown).
+
+    Counted like any other gap: ``|index_a - index_b| - 1`` along the reference
+    contig.  It is 0 -- so the observed gap counts in full -- whenever the
+    reference cannot say: no reference genome, a seed the reference does not
+    carry, the two seeds on different reference contigs, or two copies of one
+    seed (a tandem duplicate has no reference spacing).
+    """
+    if seed_a == seed_b:
+        return 0
+    gene_a = region.genes.get(seed_a)
+    gene_b = region.genes.get(seed_b)
+    if gene_a is None or gene_b is None or gene_a.contig != gene_b.contig:
+        return 0
+    return max(0, abs(gene_a.index - gene_b.index) - 1)
+
+
+def _cluster_by_gap(
+    occurrences: List[Occurrence],
+    max_gap: int,
+    region: Optional[ReferenceRegion] = None,
+) -> List[List[Occurrence]]:
+    """Split contig-sorted occurrences wherever the gap *excess* exceeds ``max_gap``.
+
+    The excess is the observed gap minus the reference gap between the same two
+    seeds; without a ``region`` it is the observed gap itself.
+    """
     clusters: List[List[Occurrence]] = []
     for occ in occurrences:
         if not clusters:
@@ -161,6 +191,8 @@ def _cluster_by_gap(occurrences: List[Occurrence], max_gap: int) -> List[List[Oc
             continue
         previous = clusters[-1][-1]
         gap = occ.gene.index - previous.gene.index - 1
+        if region is not None:
+            gap -= reference_gap(region, previous.seed_id, occ.seed_id)
         if gap > max_gap:
             clusters.append([occ])
         else:
@@ -243,7 +275,9 @@ def build_candidates(
     raw_clusters: List[Tuple[str, List[Occurrence]]] = []
     for contig in sorted(by_contig):
         ordered = sorted(by_contig[contig], key=lambda o: (o.gene.index, o.seed_rank))
-        for cluster in _cluster_by_gap(ordered, params.max_candidate_gap):
+        for cluster in _cluster_by_gap(
+            ordered, params.max_candidate_gap, region if params.relative_gaps else None
+        ):
             raw_clusters.append((contig, cluster))
 
     # seed -> set of contigs it occurs on anywhere in this genome
@@ -259,6 +293,13 @@ def build_candidates(
         orientation, backbone, n_out, n_dup = _analyse_order(cluster)
         indices = [occ.gene.index for occ in cluster]
         gaps = [max(0, b - a - 1) for a, b in zip(indices, indices[1:])]
+        if params.relative_gaps:
+            ref_gaps = [
+                reference_gap(region, a.seed_id, b.seed_id) for a, b in zip(cluster, cluster[1:])
+            ]
+        else:
+            ref_gaps = [0] * len(gaps)
+        excess = [max(0, g - r) for g, r in zip(gaps, ref_gaps)]
         concordance, support = _strand_stats(cluster, region, orientation)
 
         first_index, last_index = indices[0], indices[-1]
@@ -326,6 +367,10 @@ def build_candidates(
             gaps=gaps,
             max_gap=max(gaps) if gaps else 0,
             total_intervening_genes=sum(gaps),
+            ref_gaps=ref_gaps,
+            gap_excess=excess,
+            max_excess=max(excess) if excess else 0,
+            total_excess=sum(excess),
             truncated_start=first_index == 0,
             truncated_end=contig_n > 0 and last_index == contig_n - 1,
             contig_n_genes=contig_n,
@@ -355,7 +400,7 @@ def classify(candidate: Candidate, n_expected: int, cutoff: int) -> str:
     """
     if not candidate.occurrences:
         return STATUS_MISSING
-    if candidate.max_gap > cutoff:
+    if candidate.max_excess > cutoff:
         return STATUS_NOT_SYNTENIC
     if candidate.n_out_of_order > 0:
         return STATUS_REARRANGED
@@ -377,7 +422,8 @@ def rank_key(candidate: Candidate, cutoff: int) -> tuple:
 
     Mirrors the user-specified priority order:
     1. most expected seed genes, 2. expected order preserved, 3. within cutoff,
-    4. smallest max gap, 5. fewest intervening genes.
+    4. smallest max gap excess, 5. fewest extra intervening genes -- both
+    measured against the reference (see :func:`reference_gap`).
 
     The mean ortholog score enters only *after* all of those, as a late tiebreak.
     That ordering is deliberate: for genuine co-orthologs from a lineage-specific
@@ -389,9 +435,9 @@ def rank_key(candidate: Candidate, cutoff: int) -> tuple:
     return (
         -candidate.n_found_seeds,
         1 if candidate.n_out_of_order > 0 else 0,
-        0 if candidate.max_gap <= cutoff else 1,
-        candidate.max_gap,
-        candidate.total_intervening_genes,
+        0 if candidate.max_excess <= cutoff else 1,
+        candidate.max_excess,
+        candidate.total_excess,
         candidate.n_duplicate_occurrences,
         -(candidate.mean_score if candidate.mean_score is not None else 0.0),
         candidate.contig,

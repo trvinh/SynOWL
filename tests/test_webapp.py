@@ -190,6 +190,22 @@ class TestScan(unittest.TestCase):
         webapp.scan(base_cfg(), self.state)
         self.assertGreater(self.state.cache.n_genes, 0)
 
+    def test_a_phyloprofile_without_prefix_still_lists_anchor_seeds(self):
+        """The bare-number phyloprofile matches no GFF until the prefix is set.
+        The anchor list must not wait for that, and a prefix that matches every
+        genome is flagged so the app can apply it by itself."""
+        cfg = {"orthologs": FIX["phyloprofile"], "gff_dir": FIX["gff_dir"],
+               "seed_mode": "window"}
+        d = webapp.scan(cfg, self.state)
+        self.assertTrue(d["diagnosis"])
+        self.assertEqual(d["suggested_prefix"], "ASM")
+        self.assertTrue(d["prefix_matches_all"])
+        self.assertTrue(d["table_seeds"])
+        fixed = webapp.scan(dict(cfg, assembly_prefix="ASM"), self.state)
+        self.assertFalse(fixed["diagnosis"])
+        self.assertFalse(fixed["prefix_matches_all"])
+        self.assertGreater(fixed["n_genomes"], 10)
+
     def test_needs_an_ortholog_table(self):
         with self.assertRaises(OrthologParseError):
             webapp.scan({"seeds": "A,B"}, self.state)

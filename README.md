@@ -60,11 +60,21 @@ Starts a server on `127.0.0.1:8770` and opens a browser. You **point at files
 where they already are** — nothing is uploaded, nothing is copied, and nothing is
 written to disk until you press *Save results*.
 
-* **Four numbered steps, one card each** — *Data*, *Neighbourhood*, *Reference
-  genome*, *Settings*. Each card shows whether it is complete, only the inputs
-  that apply to your choices are visible (a GFF folder *or* a map file; a seed
-  list, a regions file *or* one gene plus a window), and the bar at the bottom
-  says what is still missing before **Run**.
+* **A menu on the left: *Input* and *Viewer*.** *Input* lists its four steps
+  (*Data*, *Neighbourhood*, *Reference*, *Settings*) with a tick once each is
+  complete; *Viewer* opens once a run has finished, and *Save results* and *CLI
+  command* join the menu then.
+* **Four numbered steps, one card each.** Only the inputs that apply to your
+  choices are visible (a GFF folder *or* a map file; a seed list, a regions file
+  *or* one gene plus a window). Above the cards, three rings count the genomes
+  matched to a GFF, the seeds and the reference candidates as soon as the files
+  are read; beside them a checklist and a *READY* / *INCOMPLETE* badge say what
+  is still missing before **Run**.
+* **A missing assembly prefix fixes itself.** A raw fDOG `.phyloprofile` names
+  assemblies by bare number. When one prefix makes every genome match a GFF
+  file, the app fills it in and says so; when only some match, it suggests the
+  prefix instead. The anchor-gene list is filled from the ortholog table either
+  way.
 * **Path fields with a built-in file browser.** The server reads your own
   filesystem, so pointing at a folder of several hundred GFFs costs nothing —
   nothing is copied or uploaded.
@@ -96,9 +106,9 @@ written to disk until you press *Save results*.
 * **Reference label** defaults to the taxon id of whichever reference you pick,
   switchable to the assembly id or to anything you type.
 * **`?` next to a parameter** explains what it does and whether it needs a re-run.
-* **Run swaps the page into the viewer in place.** Same viewer, same code — the
+* **Run opens the viewer in place.** Same viewer, same code — the
   app splices the identical template rather than keeping a second copy.
-  *← Inputs* and *Results →* move between the two without recomputing anything,
+  *Input* and *Viewer* in the menu move between the two without recomputing anything,
   and the viewer keeps its zoom, filters and selection while you are away.
 * **Re-running is near-instant.** Parsed GFFs are cached between runs, and
   parsing is the expensive step, so changing the reference, cutoff or region
@@ -674,7 +684,7 @@ PYTHONPATH=src:scripts:tests python3 -m unittest discover -s tests -t tests
 PYTHONPATH=src:scripts python3 -m pytest tests -q
 ```
 
-190 tests, all running against the generated demo dataset — no external data
+191 tests, all running against the generated demo dataset — no external data
 needed. They cover GFF parsing, the ortholog reader (both table shapes), the
 seed-list reader, seed windows in both units, reference anchoring, every edge
 case in `CASES.md`, the dispersion axis, seed-copy accounting, score

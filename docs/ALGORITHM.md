@@ -23,7 +23,8 @@ occurrences (seed → gene, with contig + order index)
 candidate regions            (never span a contig, by construction)
       ↓ longest monotone subsequence over expected ranks
 orientation + backbone + out-of-order / duplicate occurrences
-      ↓ gaps, contig truncation, strand concordance
+      ↓ gaps, measured against the reference's own gaps (§5)
+      ↓ contig truncation, strand concordance
 metrics (all cutoff independent)
       ↓ rank_key(cutoff)          ← the only cutoff-dependent steps
 best candidate
@@ -131,8 +132,16 @@ Enumerating ortholog combinations is exponential (2 copies × 30 seeds ≈ 10⁹
 combinations). Instead, candidates emerge from the genome's own geometry:
 
 1. Group all occurrences **by contig** and sort by order index.
-2. Walk the sorted list; start a **new candidate** whenever the gap to the
-   previous occurrence exceeds `--max-candidate-gap` (default `max(10, 3×cutoff)`).
+2. Walk the sorted list; start a **new candidate** whenever the gap *excess* to
+   the previous occurrence -- the genes between the two, minus the genes the
+   reference has between the same two seeds (§5) -- exceeds
+   `--max-candidate-gap` (default `max(10, 3×cutoff)`).
+
+Because the reference's own spacing is subtracted first, a locus that keeps the
+reference layout is never split, however widely its seeds are spaced. A
+reference with 14 and 36 genes between some of its seeds would, read in absolute
+genes, break into three candidates at the default candidate gap; read against
+itself it is one.
 
 Copies of a seed that sit far apart — or on another contig — therefore land in
 different candidates automatically. "Pick A2/B2 rather than A1/B1" is never a
@@ -169,20 +178,52 @@ Occurrences that are **not** on the backbone split into two kinds:
 `rearranged` is triggered only by out-of-order occurrences. `A B B C D` is a
 duplication and stays `conserved`; `A C B D` is a rearrangement.
 
-## 5. Gaps
+## 5. Gaps — counted beyond the reference
 
-Gaps are measured between **positionally consecutive occurrences** in the
-candidate:
+A seed neighbourhood is rarely a row of adjacent genes. In a real cluster the
+seeds sit among genes the ortholog table does not cover, and those genes are
+part of the reference itself. Counting them against the cutoff would make the
+reference fail its own test. So every gap is read **relative to the gap the
+reference has between the same two seeds**.
+
+For two positionally consecutive occurrences `i` and `i+1` in a candidate,
+carrying seeds `a` and `b`:
 
 ```
-gapᵢ = idxᵢ₊₁ - idxᵢ - 1
-max_gap = max(gaps)
-total_intervening_genes = Σ gaps
+gapᵢ        = idxᵢ₊₁ - idxᵢ - 1                       genes between them here
+ref_gapᵢ    = |ref_idx(b) - ref_idx(a)| - 1            genes between a and b in the reference
+excessᵢ     = max(0, gapᵢ - ref_gapᵢ)                  genes this genome has in addition
+
+max_gap_excess   = max(excess)      ← what the cutoff and the ranking read
+total_gap_excess = Σ excess
+max_gap, gaps    = the raw numbers, reported alongside
 ```
 
-A missing seed does not create a gap of its own — with C absent, the gaps are
-A→B and B→D. This is what makes the criterion `max_gap <= cutoff` behave the way
-the biology intends.
+`ref_gap` is `0`, so the raw gap counts in full, whenever the reference cannot
+say anything about that pair: no reference genome was given, the reference does
+not carry one of the two seeds, the two seeds sit on different reference contigs,
+or `a = b` (a tandem copy has no reference spacing).
+
+Worked example, reference `A . . . . . B C . . . . . . D` (reference gaps 5, 0, 6),
+cutoff 3:
+
+| genome | gaps | reference gaps | excess | status |
+| --- | --- | --- | --- | --- |
+| same layout as the reference | 5, 0, 6 | 5, 0, 6 | 0, 0, 0 | `conserved` |
+| tighter: `A B C D` | 0, 0, 0 | 5, 0, 6 | 0, 0, 0 | `conserved` |
+| four genes inserted between B and C | 5, 4, 6 | 5, 0, 6 | 0, 4, 0 | `not_syntenic` |
+| same, read with `--absolute-gaps` | 5, 0, 6 | 0, 0, 0 | 5, 0, 6 | `not_syntenic` |
+
+A genome that is *tighter* than the reference is not penalised: lost
+intervening genes do not break a neighbourhood, inserted ones do.
+
+A missing seed does not create a gap of its own. With C absent, the gaps are
+A→B and B→D, and the reference gap B→D spans C itself as well as the genes on
+either side of it, so a lost seed costs nothing either.
+
+`--absolute-gaps` switches the reference spacing off (every `ref_gap` is 0) and
+restores the plain reading, `max_gap <= cutoff`. It is the right choice only
+when the reference is an idealised row of adjacent seeds anyway.
 
 ## 6. Contigs
 
@@ -288,9 +329,9 @@ Candidates are sorted ascending on
 ```python
 (-n_found_seeds,                  # 1. most expected seed genes
   1 if out_of_order else 0,       # 2. expected order preserved
-  0 if max_gap <= cutoff else 1,  # 3. satisfies the cutoff
-  max_gap,                        # 4. smallest maximum gap
-  total_intervening_genes,        # 5. fewest intervening genes
+  0 if max_gap_excess <= cutoff else 1,  # 3. satisfies the cutoff
+  max_gap_excess,                 # 4. smallest maximum gap beyond the reference
+  total_gap_excess,               # 5. fewest genes beyond the reference
   n_duplicate_occurrences,        #    fewest spurious copies
   contig, first_gene_index)       #    stable tiebreak
 ```
@@ -306,7 +347,7 @@ Evaluated top to bottom on the best candidate; first match wins.
 | # | condition | status |
 |---|---|---|
 | 1 | no occurrence anywhere in the genome | `missing` |
-| 2 | `max_gap > cutoff` | `not_syntenic` |
+| 2 | `max_gap_excess > cutoff` (§5) | `not_syntenic` |
 | 3 | out-of-order occurrences present | `rearranged` |
 | 4 | all seeds found, orientation forward | `conserved` |
 | 5 | all seeds found, orientation reverse | `conserved_reversed` |
@@ -316,7 +357,7 @@ Evaluated top to bottom on the best candidate; first match wins.
 
 ```
 syntenic     = status ∈ {conserved, conserved_reversed}
-passes_cutoff = max_gap <= cutoff          (reported separately, so a looser
+passes_cutoff = max_gap_excess <= cutoff   (reported separately, so a looser
                                             definition is one filter away)
 ```
 
@@ -328,7 +369,7 @@ means adjacency alone never earns `conserved`.
 
 Everything on a `Candidate` is cutoff independent. The cutoff enters in exactly
 two places — the third element of `rank_key` and rule 2 of the ladder — and both
-read only precomputed primitives (`gaps`, `max_gap`, `n_out_of_order`,
+read only precomputed primitives (`max_gap_excess`, `total_gap_excess`, `n_out_of_order`,
 `n_found_seeds`, `truncated_*`, `seeds_on_other_contigs`, the ghost list, `mean_score`). Those primitives are
 exported per candidate, and `classify`, `rank_key` and `dispersion` are
 transcribed into ~60 lines of JavaScript in `viewer_template.html`.

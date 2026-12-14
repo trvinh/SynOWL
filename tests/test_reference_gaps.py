@@ -138,3 +138,27 @@ class TestRelativeGaps(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSwitches(unittest.TestCase):
+    def test_cli_flag(self):
+        from synowl.app import build_parser
+        args = build_parser().parse_args(["run", "--orthologs", "x", "--gff-dir", "d",
+                                          "--reference-seeds", "A,B", "--absolute-gaps"])
+        self.assertTrue(args.absolute_gaps)
+
+    def test_app_config_and_command(self):
+        from synowl import webapp
+        on = webapp._base_config({"orthologs": "x", "gff_dir": "d", "seeds": "A,B"})
+        off = webapp._base_config({"orthologs": "x", "gff_dir": "d", "seeds": "A,B",
+                                   "absolute_gaps": True})
+        self.assertTrue(on.params.relative_gaps)
+        self.assertFalse(off.params.relative_gaps)
+        self.assertIn("--absolute-gaps", webapp._command_for({"absolute_gaps": True}))
+        self.assertNotIn("--absolute-gaps", webapp._command_for({"absolute_gaps": False}))
+
+    def test_app_page_offers_the_switch(self):
+        from synowl.visualization import build_app_page
+        page = build_app_page()
+        self.assertIn('id="relative_gaps"', page)
+        self.assertIn("o.absolute_gaps", page)

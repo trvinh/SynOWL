@@ -60,6 +60,11 @@ Starts a server on `127.0.0.1:8770` and opens a browser. You **point at files
 where they already are** — nothing is uploaded, nothing is copied, and nothing is
 written to disk until you press *Save results*.
 
+* **Four numbered steps, one card each** — *Data*, *Neighbourhood*, *Reference
+  genome*, *Settings*. Each card shows whether it is complete, only the inputs
+  that apply to your choices are visible (a GFF folder *or* a map file; a seed
+  list, a regions file *or* one gene plus a window), and the bar at the bottom
+  says what is still missing before **Run**.
 * **Path fields with a built-in file browser.** The server reads your own
   filesystem, so pointing at a folder of several hundred GFFs costs nothing —
   nothing is copied or uploaded.
@@ -669,7 +674,7 @@ PYTHONPATH=src:scripts:tests python3 -m unittest discover -s tests -t tests
 PYTHONPATH=src:scripts python3 -m pytest tests -q
 ```
 
-164 tests, all running against the generated demo dataset — no external data
+190 tests, all running against the generated demo dataset — no external data
 needed. They cover GFF parsing, the ortholog reader (both table shapes), the
 seed-list reader, seed windows in both units, reference anchoring, every edge
 case in `CASES.md`, the dispersion axis, seed-copy accounting, score
